@@ -1,0 +1,7 @@
+Research question: Does Wnt pathway activation drive beta-catenin accumulation and target gene transcription in colorectal cancer cells?
+
+Method: We treated HEK293T cells with Wnt3a (100 ng/mL) for 0, 6, and 24 hours and measured beta-catenin protein levels by western blotting. Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors. Wnt binding inhibits the beta-catenin destruction complex, allowing beta-catenin to accumulate and translocate to the nucleus. In the nucleus, beta-catenin activates TCF/LEF transcription factors.
+
+Results: Beta-catenin protein levels increased from 3.3% at 0 h to 58.2% at 6 h and 104.6% at 24 h relative to control.
+
+Conclusion: Wnt3a stimulation activates beta-catenin-dependent transcription in a time-dependent manner.

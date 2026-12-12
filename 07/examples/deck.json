@@ -1,0 +1,177 @@
+{
+  "schema": "deck-v1",
+  "meta": {
+    "case_id": "example-hx9",
+    "paper_title": "小分子 HX-9 通过稳定 HIF-1α 降解抑制三阴性乳腺癌细胞增殖",
+    "source_files": ["paper.txt"],
+    "audience": "组会",
+    "time_limit_minutes": 8,
+    "slide_limit": 8,
+    "template": null,
+    "presenter": "",
+    "context": "示例：synthetic illustrative example, 非正式案例结果",
+    "mode": "new"
+  },
+  "narrative": {
+    "research_question": "小分子 HX-9 是否通过促进 HIF-1α 降解抑制三阴性乳腺癌细胞增殖？",
+    "gap": "TNBC 缺乏靶向治疗，已有 HIF-1α 抑制剂毒性大、选择性不足。",
+    "method": "CCK-8 活力、肿瘤球体、western blot、CHX 半衰期实验。",
+    "key_results": [
+      {"claim": "HX-9 选择性抑制 TNBC 增殖", "value": "1.2", "unit": "μM",
+       "locator": "paper.txt | line 30 | 3.1", "quote": "HX-9 在 MDA-MB-231 中的 IC50 为 1.2 μM"},
+      {"claim": "HX-9 抑制肿瘤球体形成", "value": "12.4", "unit": "%",
+       "locator": "paper.txt | line 34 | 3.2", "quote": "MDA-MB-231 肿瘤球体形成率由对照的 58.7% ± 6.3% 降至 HX-9 处理组的 12.4% ± 2.1%"},
+      {"claim": "HX-9 缩短 HIF-1α 半衰期", "value": "18", "unit": "min",
+       "locator": "paper.txt | line 38 | 3.3", "quote": "HX-9 处理后 HIF-1α 半衰期由 42 min 缩短至 18 min"}
+    ],
+    "conclusion": "HX-9 通过促进 HIF-1α 蛋白酶体降解抑制 TNBC 细胞增殖。",
+    "limitations": ["仅两个细胞系", "体内药效与毒性未评估", "直接结合靶点未确定"]
+  },
+  "slides": [
+    {
+      "id": "s01",
+      "section": "title",
+      "title": "HX-9 通过促进 HIF-1α 降解抑制 TNBC 增殖",
+      "claim": "小分子 HX-9 选择性抑制三阴性乳腺癌细胞增殖，机制是促进 HIF-1α 蛋白酶体降解。",
+      "bullets": [],
+      "figure_refs": [],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "今天汇报一个新候选分子 HX-9 的体外证据。",
+        "emphasis": "先给结论：选择性抑制 + 降解机制。",
+        "backup": "出处：示例材料 paper.txt 摘要。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 6 | 摘要", "quote": "HX-9 促进 HIF-1α 的蛋白酶体降解", "kind": "claim"}
+      ]
+    },
+    {
+      "id": "s02",
+      "section": "background",
+      "title": "TNBC 缺靶点，HIF-1α 是关键驱动",
+      "claim": "TNBC 缺乏靶向治疗，HIF-1α 稳定驱动糖酵解与血管生成，是侵袭性的关键驱动。",
+      "bullets": ["TNBC 占乳腺癌 10–15%", "缺激素受体与 HER2 靶点", "已有抑制剂毒性大、选择性不足"],
+      "figure_refs": [],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "为什么研究 HX-9？先看背景。",
+        "emphasis": "强调 TNBC 无靶 + HIF-1α 的关键地位。",
+        "backup": "HIF-1α 在缺氧微环境稳定（引言）。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 18 | 1 引言", "quote": "TNBC 占乳腺癌的 10–15%", "kind": "context"},
+        {"locator": "paper.txt | line 19 | 1 引言", "quote": "HIF-1α 在缺氧微环境中稳定并驱动糖酵解与血管生成", "kind": "context"}
+      ]
+    },
+    {
+      "id": "s03",
+      "section": "question",
+      "title": "研究问题",
+      "claim": "HX-9 是否通过促进 HIF-1α 降解抑制 TNBC 增殖？",
+      "bullets": ["问题：机制是降解 HIF-1α 还是其他途径", "方法：活力/球体/免疫印迹/半衰期"],
+      "figure_refs": [],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "据此提出本文要回答的问题。",
+        "emphasis": "把问题读一遍，点明'降解'是机制假设。",
+        "backup": "出处：引言末句。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 23 | 1 引言", "quote": "本研究回答：小分子 HX-9 是否通过促进 HIF-1α 降解抑制 TNBC 细胞增殖？", "kind": "claim"}
+      ]
+    },
+    {
+      "id": "s04",
+      "section": "method",
+      "title": "方法：活力、球体、蛋白与半衰期",
+      "claim": "用 CCK-8、肿瘤球体、western blot 与 CHX 半衰期实验验证 HX-9 的活性与机制。",
+      "bullets": ["CCK-8：48 h 细胞活力", "肿瘤球体：3D 增殖", "western blot：HIF-1α/GLUT1/VEGFA", "CHX 追踪：HIF-1α 半衰期"],
+      "figure_refs": [],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "怎么验证？四套实验对应后面的证据。",
+        "emphasis": "半衰期实验是关键——直接测降解。",
+        "backup": "出处：方法一节。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 27 | 2 方法", "quote": "用环己酰亚胺（CHX）追踪实验测定 HIF-1α 半衰期", "kind": "method"}
+      ]
+    },
+    {
+      "id": "s05",
+      "section": "results",
+      "title": "结果 1：HX-9 选择性抑制增殖",
+      "claim": "HX-9 在 MDA-MB-231 中的 IC50 为 1.2 μM，对正常 MCF-10A 为 18.5 μM，具选择性。",
+      "bullets": ["MDA-MB-231 IC50 = 1.2 μM", "MCF-10A IC50 = 18.5 μM"],
+      "figure_refs": [
+        {"ref": "Figure 1", "kind": "data", "caption_quote": "HX-9 对 MDA-MB-231 与 MCF-10A 细胞活力的剂量-反应曲线（48 h）"}
+      ],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "第一组证据：活性与选择性。",
+        "emphasis": "强调 1.2 vs 18.5 的选择性窗口。",
+        "backup": "数值逐字来自结果 3.1。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 30 | 3.1", "quote": "HX-9 在 MDA-MB-231 中的 IC50 为 1.2 μM，而在正常乳腺上皮细胞 MCF-10A 中 IC50 为 18.5 μM", "kind": "data"}
+      ]
+    },
+    {
+      "id": "s06",
+      "section": "results",
+      "title": "结果 2：抑制球体形成",
+      "claim": "HX-9 使 MDA-MB-231 肿瘤球体形成率从 58.7% 降至 12.4%（P < 0.01）。",
+      "bullets": ["MDA-MB-231：58.7% → 12.4%", "P < 0.01", "MCF-7 亦下降（Table 1）"],
+      "figure_refs": [
+        {"ref": "Figure 2", "kind": "data", "caption_quote": "HX-9 对 MDA-MB-231 肿瘤球体形成的影响"}
+      ],
+      "table_refs": [
+        {"ref": "Table 1", "caption_quote": "HX-9 对 MCF-7 细胞肿瘤球体形成率的影响（均值 ± SD）"}
+      ],
+      "speaker_notes": {
+        "transition": "2D 之外，3D 球体同样被抑制。",
+        "emphasis": "58.7→12.4 的幅度。",
+        "backup": "Table 1 有 MCF-7 数据。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 34 | 3.2", "quote": "MDA-MB-231 肿瘤球体形成率由对照的 58.7% ± 6.3% 降至 HX-9 处理组的 12.4% ± 2.1%（P < 0.01，Figure 2A）", "kind": "data"}
+      ]
+    },
+    {
+      "id": "s07",
+      "section": "results",
+      "title": "结果 3：HX-9 促进 HIF-1α 降解",
+      "claim": "HX-9 使 HIF-1α 半衰期由 42 min 缩短至 18 min，且可被 MG132 逆转。",
+      "bullets": ["半衰期 42 → 18 min", "MG132 可逆转降解", "提示蛋白酶体途径"],
+      "figure_refs": [
+        {"ref": "Figure 2", "kind": "data", "caption_quote": "CHX 追踪实验中 HX-9 对 HIF-1α 半衰期的影响"}
+      ],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "机制证据：直接缩短半衰期。",
+        "emphasis": "18 min 与 MG132 逆转是关键。",
+        "backup": "这是示意图不是机制图，数据来自 CHX 实验。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 38 | 3.3", "quote": "HX-9 处理后 HIF-1α 半衰期由 42 min 缩短至 18 min；加入蛋白酶体抑制剂 MG132 可逆转该降解", "kind": "data"}
+      ]
+    },
+    {
+      "id": "s08",
+      "section": "conclusion",
+      "title": "结论与局限",
+      "claim": "HX-9 通过促进 HIF-1α 蛋白酶体降解抑制 TNBC 增殖，是新的候选分子。",
+      "bullets": ["仅两个细胞系", "体内药效/毒性未评估", "直接结合靶点未确定"],
+      "figure_refs": [],
+      "table_refs": [],
+      "speaker_notes": {
+        "transition": "收束：机制 + 候选价值 + 局限。",
+        "emphasis": "先给结论，再主动说局限。",
+        "backup": "局限逐条来自讨论一节。"
+      },
+      "evidence": [
+        {"locator": "paper.txt | line 44 | 4 讨论与局限", "quote": "本研究仅在两个细胞系中验证；体内药效与毒性尚未评估；HX-9 的直接结合靶点未确定", "kind": "limitation"}
+      ]
+    }
+  ]
+}

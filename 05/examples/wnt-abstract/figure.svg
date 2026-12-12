@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1074" viewBox="0 0 1200 1074" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="mk-arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="mk-bar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8.5,0 L8.5,10" stroke="#1f2937" stroke-width="2.6"/></marker>
+<marker id="mk-dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><circle cx="5" cy="5" r="3" fill="#1f2937"/></marker>
+</defs>
+<rect class="canvas-bg" x="0" y="0" width="1200" height="1074" fill="#ffffff"/>
+<text class="figure-label" x="40" y="55" font-size="15" font-weight="bold" fill="#1f2937">Graphical Abstract</text>
+<text class="figure-title" x="40" y="74" font-size="15" font-weight="bold" fill="#1f2937">Wnt pathway activation drives beta-catenin accumulation</text>
+<text class="figure-title" x="40" y="97" font-size="15" font-weight="bold" fill="#1f2937">(illustrative example)</text>
+<g class="layer" id="layer-panels">
+<g class="panel" id="panel-question" data-panel-id="question">
+<rect x="40" y="115.0" width="1120" height="151.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text class="panel-title" x="56" y="130.0" font-size="15" font-weight="bold" fill="#1f2937">Research Question</text>
+</g>
+<g class="panel" id="panel-method" data-panel-id="method">
+<rect x="40" y="300.0" width="1120" height="242.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text class="panel-title" x="56" y="315.0" font-size="15" font-weight="bold" fill="#1f2937">Method</text>
+</g>
+<g class="panel" id="panel-results" data-panel-id="results">
+<rect x="40" y="576.0" width="1120" height="273.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text class="panel-title" x="56" y="591.0" font-size="15" font-weight="bold" fill="#1f2937">Core Results</text>
+</g>
+<g class="panel" id="panel-conclusion" data-panel-id="conclusion">
+<rect x="40" y="883.0" width="1120" height="151.0" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text class="panel-title" x="56" y="898.0" font-size="15" font-weight="bold" fill="#1f2937">Conclusion</text>
+</g>
+</g>
+<g class="layer" id="layer-flow">
+<line class="flow-arrow" x1="1100" y1="266.0" x2="1100" y2="292.0" stroke="#1f2937" stroke-width="2.2" marker-end="url(#mk-arrow)"/>
+<line class="flow-arrow" x1="1100" y1="542.0" x2="1100" y2="568.0" stroke="#1f2937" stroke-width="2.2" marker-end="url(#mk-arrow)"/>
+<line class="flow-arrow" x1="1100" y1="849.0" x2="1100" y2="875.0" stroke="#1f2937" stroke-width="2.2" marker-end="url(#mk-arrow)"/>
+</g>
+<g class="layer" id="layer-nodes">
+<g class="node" id="node-Wnt" data-entity-id="Wnt" data-label="Wnt3a" data-type="ligand" data-panel="method" data-cx="91.0" data-cy="469.5" data-w="70.0" data-h="51.0" data-evidence-quote="Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="56.0" y="444.0" width="70.0" height="51.0" rx="6" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="91.0" y="467.0" font-size="13" fill="#1f2937" text-anchor="middle">Wnt3a</text>
+<text class="node-type" x="91.0" y="488.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">ligand</text>
+</g>
+<g class="node" id="node-Frizzled" data-entity-id="Frizzled" data-label="Frizzled" data-type="receptor" data-panel="method" data-cx="210.2" data-cy="469.5" data-w="88.5" data-h="51.0" data-evidence-quote="Frizzled receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="166.0" y="444.0" width="88.5" height="51.0" rx="6" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="210.2" y="467.0" font-size="13" fill="#1f2937" text-anchor="middle">Frizzled</text>
+<text class="node-type" x="210.2" y="488.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">receptor</text>
+</g>
+<g class="node" id="node-LRP56" data-entity-id="LRP56" data-label="LRP5/6" data-type="co-receptor" data-panel="method" data-cx="339.5" data-cy="469.5" data-w="90.0" data-h="51.0" data-evidence-quote="LRP5/6 co-receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="294.5" y="444.0" width="90.0" height="51.0" rx="6" fill="#ffe4e6" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="339.5" y="467.0" font-size="13" fill="#1f2937" text-anchor="middle">LRP5/6</text>
+<text class="node-type" x="339.5" y="488.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">co-receptor</text>
+</g>
+<g class="node" id="node-complex" data-entity-id="complex" data-label="beta-catenin
+destruction complex" data-type="complex" data-panel="method" data-cx="513.1" data-cy="469.5" data-w="177.1" data-h="69.0" data-evidence-quote="Wnt binding inhibits the beta-catenin destruction complex" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="424.5" y="435.0" width="177.1" height="69.0" rx="6" fill="#cffafe" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="513.1" y="458.0" font-size="13" fill="#1f2937" text-anchor="middle">beta-catenin</text>
+<text class="node-label" x="513.1" y="476.0" font-size="13" fill="#1f2937" text-anchor="middle">destruction complex</text>
+<text class="node-type" x="513.1" y="497.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">complex</text>
+</g>
+<g class="node" id="node-bcat" data-entity-id="bcat" data-label="beta-catenin" data-type="effector" data-panel="method" data-cx="702.0" data-cy="469.5" data-w="120.7" data-h="51.0" data-evidence-quote="allowing beta-catenin to accumulate and translocate to the nucleus" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="641.6" y="444.0" width="120.7" height="51.0" rx="6" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="702.0" y="467.0" font-size="13" fill="#1f2937" text-anchor="middle">beta-catenin</text>
+<text class="node-type" x="702.0" y="488.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">effector</text>
+</g>
+<g class="node" id="node-TCFLEF" data-entity-id="TCFLEF" data-label="TCF/LEF" data-type="transcription factor" data-panel="method" data-cx="874.3" data-cy="469.5" data-w="144.0" data-h="51.0" data-evidence-quote="beta-catenin activates TCF/LEF transcription factors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="802.3" y="444.0" width="144.0" height="51.0" rx="6" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="874.3" y="467.0" font-size="13" fill="#1f2937" text-anchor="middle">TCF/LEF</text>
+<text class="node-type" x="874.3" y="488.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">transcription factor</text>
+</g>
+</g>
+<g class="layer" id="layer-edges">
+<g class="edge" id="edge-r1" data-relation-id="r1" data-from="Wnt" data-to="Frizzled" data-type="binds" data-direction="A_to_B" data-axis="126.0,469.5,166.0,469.5" data-evidence-quote="Wnt ligands bind to Frizzled receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 126.0 469.5 L 166.0 469.5" fill="none" stroke="#1f2937" stroke-width="2"/>
+<path class="edge-axis" data-role="edge-axis" d="M 126.0 469.5 L 166.0 469.5" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r2" data-relation-id="r2" data-from="Wnt" data-to="LRP56" data-type="binds" data-direction="A_to_B" data-axis="126.0,469.5,294.5,469.5" data-evidence-quote="Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 126.0 469.5 L 294.5 469.5" fill="none" stroke="#1f2937" stroke-width="2"/>
+<path class="edge-axis" data-role="edge-axis" d="M 126.0 469.5 L 294.5 469.5" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r3" data-relation-id="r3" data-from="Wnt" data-to="complex" data-type="inhibits" data-direction="A_to_B" data-axis="126.0,469.5,424.5,469.5" data-evidence-quote="Wnt binding inhibits the beta-catenin destruction complex" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 126.0 469.5 L 424.5 469.5" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-bar)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 126.0 469.5 L 424.5 469.5" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r4" data-relation-id="r4" data-from="complex" data-to="bcat" data-type="modifies" data-direction="A_to_B" data-axis="601.6,469.5,641.6,469.5" data-evidence-quote="the beta-catenin destruction complex, allowing beta-catenin to accumulate" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 601.6 469.5 L 641.6 469.5" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 601.6 469.5 L 641.6 469.5" fill="none" stroke="none"/>
+<text class="edge-label" x="607.5" y="461.5" font-size="11" fill="#1f2937" text-anchor="middle">P</text>
+</g>
+<g class="edge" id="edge-r5" data-relation-id="r5" data-from="bcat" data-to="TCFLEF" data-type="activates" data-direction="A_to_B" data-axis="762.3,469.5,802.3,469.5" data-evidence-quote="beta-catenin activates TCF/LEF transcription factors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 762.3 469.5 L 802.3 469.5" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 762.3 469.5 L 802.3 469.5" fill="none" stroke="none"/>
+</g>
+</g>
+<g class="layer" id="layer-keypoints">
+<g class="keypoint" id="kp-q1" data-keypoint-id="q1" data-panel="question" data-evidence-quote="Does Wnt pathway activation drive beta-catenin accumulation and target gene transcription in colorectal cancer cells?" data-evidence-locator="material.txt line 1" data-evidence-source="illustrative example (not a formal case)">
+<circle cx="60.0" cy="151.0" r="2.6" fill="#1f2937"/>
+<text class="keypoint-text" x="70.0" y="156.0" font-size="13" fill="#1f2937">Does Wnt pathway activation drive</text>
+<text class="keypoint-text" x="70.0" y="174.0" font-size="13" fill="#1f2937">beta-catenin accumulation and</text>
+<text class="keypoint-text" x="70.0" y="192.0" font-size="13" fill="#1f2937">target gene transcription in</text>
+<text class="keypoint-text" x="70.0" y="210.0" font-size="13" fill="#1f2937">colorectal cancer cells?</text>
+</g>
+<g class="keypoint" id="kp-m1" data-keypoint-id="m1" data-panel="method" data-evidence-quote="We treated HEK293T cells with Wnt3a (100 ng/mL) for 0, 6, and 24 hours and measured beta-catenin protein levels by western blotting" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<circle cx="60.0" cy="336.0" r="2.6" fill="#1f2937"/>
+<text class="keypoint-text" x="70.0" y="341.0" font-size="13" fill="#1f2937">HEK293T cells treated with Wnt3a</text>
+<text class="keypoint-text" x="70.0" y="359.0" font-size="13" fill="#1f2937">(100 ng/mL) for 0, 6, and 24 h;</text>
+<text class="keypoint-text" x="70.0" y="377.0" font-size="13" fill="#1f2937">beta-catenin measured by western</text>
+<text class="keypoint-text" x="70.0" y="395.0" font-size="13" fill="#1f2937">blotting</text>
+</g>
+<g class="keypoint" id="kp-r1" data-keypoint-id="r1" data-panel="results" data-evidence-quote="Beta-catenin protein levels increased from 3.3% at 0 h to 58.2% at 6 h and 104.6% at 24 h relative to control" data-evidence-locator="material.txt line 7" data-evidence-source="illustrative example (not a formal case)">
+<circle cx="60.0" cy="612.0" r="2.6" fill="#1f2937"/>
+<text class="keypoint-text" x="70.0" y="617.0" font-size="13" fill="#1f2937">Beta-catenin protein levels</text>
+<text class="keypoint-text" x="70.0" y="635.0" font-size="13" fill="#1f2937">increased over time relative to</text>
+<text class="keypoint-text" x="70.0" y="653.0" font-size="13" fill="#1f2937">control</text>
+</g>
+<g class="keypoint" id="kp-c1" data-keypoint-id="c1" data-panel="conclusion" data-evidence-quote="Wnt3a stimulation activates beta-catenin-dependent transcription in a time-dependent manner" data-evidence-locator="material.txt line 9" data-evidence-source="illustrative example (not a formal case)">
+<circle cx="60.0" cy="919.0" r="2.6" fill="#1f2937"/>
+<text class="keypoint-text" x="70.0" y="924.0" font-size="13" fill="#1f2937">Wnt3a stimulation activates</text>
+<text class="keypoint-text" x="70.0" y="942.0" font-size="13" fill="#1f2937">beta-catenin-dependent</text>
+<text class="keypoint-text" x="70.0" y="960.0" font-size="13" fill="#1f2937">transcription in a time-dependent</text>
+<text class="keypoint-text" x="70.0" y="978.0" font-size="13" fill="#1f2937">manner</text>
+</g>
+</g>
+<g class="layer" id="layer-encoding">
+<text class="enc-title" x="56.0" y="712.0" font-size="11" font-weight="bold" fill="#1f2937" data-encoding-id="enc1">beta-catenin protein level (% of control)</text>
+<g class="enc-entry" id="enc-e0" data-encoding-id="enc1" data-entry-id="e0" data-label="0 h" data-value="3.3" data-value-label="3.3%" data-channel="bar_height" data-evidence-quote="Beta-catenin protein levels increased from 3.3% at 0 h" data-evidence-locator="material.txt line 7" data-evidence-source="illustrative example (not a formal case)">
+<text class="enc-label" x="50.0" y="721.0" font-size="11" fill="#1f2937" text-anchor="end">0 h</text>
+<rect x="60.0" y="709.0" width="33.1" height="14" fill="#dbeafe" stroke="#1f2937" stroke-width="0.6"/>
+<text class="enc-value" x="99.1" y="721.0" font-size="11" fill="#1f2937">3.3%</text>
+</g>
+<g class="enc-entry" id="enc-e1" data-encoding-id="enc1" data-entry-id="e1" data-label="6 h" data-value="58.2" data-value-label="58.2%" data-channel="bar_height" data-evidence-quote="58.2% at 6 h" data-evidence-locator="material.txt line 7" data-evidence-source="illustrative example (not a formal case)">
+<text class="enc-label" x="50.0" y="745.0" font-size="11" fill="#1f2937" text-anchor="end">6 h</text>
+<rect x="60.0" y="733.0" width="583.1" height="14" fill="#93c5fd" stroke="#1f2937" stroke-width="0.6"/>
+<text class="enc-value" x="649.1" y="745.0" font-size="11" fill="#1f2937">58.2%</text>
+</g>
+<g class="enc-entry" id="enc-e2" data-encoding-id="enc1" data-entry-id="e2" data-label="24 h" data-value="104.6" data-value-label="104.6%" data-channel="bar_height" data-evidence-quote="104.6% at 24 h" data-evidence-locator="material.txt line 7" data-evidence-source="illustrative example (not a formal case)">
+<text class="enc-label" x="50.0" y="769.0" font-size="11" fill="#1f2937" text-anchor="end">24 h</text>
+<rect x="60.0" y="757.0" width="1048.0" height="14" fill="#2563eb" stroke="#1f2937" stroke-width="0.6"/>
+<text class="enc-value" x="1114.0" y="769.0" font-size="11" fill="#1f2937">104.6%</text>
+</g>
+</g>
+<g class="layer" id="layer-annotations">
+<g class="annotation" id="ann-cond1" data-annotation-id="cond1" data-panel="results" data-kind="condition" data-evidence-quote="We treated HEK293T cells with Wnt3a (100 ng/mL)" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<text class="annotation-label" x="56.0" y="797.0" font-size="11" fill="#1f2937" font-style="italic">n = 3, mean; HEK293T cells</text>
+</g>
+</g>
+<g class="layer" id="layer-legend">
+<line x1="40" y1="1058" x2="68" y2="1058" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<text x="72" y="1062" font-size="11" fill="#1f2937">activates / promotes</text>
+<line x1="218.0" y1="1058" x2="246.0" y2="1058" stroke="#1f2937" stroke-width="2"/>
+<text x="250.0" y="1062" font-size="11" fill="#1f2937">binds (non-directional)</text>
+<line x1="415.79999999999995" y1="1058" x2="443.79999999999995" y2="1058" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-bar)"/>
+<text x="447.79999999999995" y="1062" font-size="11" fill="#1f2937">inhibits / represses</text>
+<line x1="593.8" y1="1058" x2="621.8" y2="1058" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<text x="625.8" y="1062" font-size="11" fill="#1f2937">modifies</text>
+</g>
+</svg>

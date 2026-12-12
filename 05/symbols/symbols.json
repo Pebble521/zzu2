@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "name": "graphical-abstract symbol grammar",
+  "relation_types": {
+    "activates":  {"line": "solid",  "end": "arrow", "default_label": "",   "directional": true},
+    "inhibits":   {"line": "solid",  "end": "bar",   "default_label": "",   "directional": true},
+    "binds":      {"line": "solid",  "end": "none",  "default_label": "",   "directional": false},
+    "modifies":   {"line": "solid",  "end": "arrow", "default_label": "P",  "directional": true},
+    "transports": {"line": "solid",  "end": "arrow", "default_label": "",   "directional": true},
+    "indirect":   {"line": "dashed", "end": "arrow", "default_label": "",   "directional": true},
+    "precedes":   {"line": "solid",  "end": "arrow", "default_label": "",   "directional": true},
+    "contains":   {"line": "none",   "end": "none",  "default_label": "",   "directional": false},
+    "parallels":  {"line": "none",   "end": "none",  "default_label": "",   "directional": false}
+  },
+  "directions": ["A_to_B", "B_to_A", "bidirectional", "unknown"],
+  "markers": {
+    "arrow": "mk-arrow",
+    "bar": "mk-bar",
+    "dot": "mk-dot"
+  },
+  "data_channels": {
+    "color":      {"primitive": "swatch", "value_field": "color",  "scale": false},
+    "bar_height": {"primitive": "bar",    "value_field": "value",  "scale": true},
+    "length":     {"primitive": "bar",    "value_field": "value",  "scale": true},
+    "area":       {"primitive": "circle", "value_field": "value",  "scale": true},
+    "size":       {"primitive": "circle", "value_field": "value",  "scale": true}
+  },
+  "panel_types": ["question", "method", "results", "conclusion", "mechanism"],
+  "reading_order": ["question", "method", "results", "conclusion"],
+  "palette": [
+    "#dbeafe", "#dcfce7", "#fef9c3", "#fee2e2", "#f3e8ff",
+    "#cffafe", "#ffe4e6", "#e2e8f0", "#fef3c7", "#e0f2fe"
+  ],
+  "ink": "#1f2937",
+  "group_fill": "#f3f4f6",
+  "group_stroke": "#9ca3af",
+  "panel_fill": "#f8fafc",
+  "panel_stroke": "#94a3b8",
+  "panel_title_font": 15,
+  "canvas_bg": "#ffffff",
+  "node_font_size": 13,
+  "type_font_size": 10,
+  "legend_font_size": 11,
+  "title_font_size": 15,
+  "keypoint_font_size": 13,
+  "char_width_factor": 0.62
+}

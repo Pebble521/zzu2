@@ -1,0 +1,109 @@
+{
+  "skill": "graphical-abstract",
+  "ok": true,
+  "steps": [
+    {
+      "step": "model_check_schematic",
+      "argv": [
+        "model_check.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\wnt-abstract\\model.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "summary: entities=6 relations=5 groups=0 panels=4 data_encoding=1 annotations=1 errors=0 warns=0"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    },
+    {
+      "step": "coverage_gate_schematic",
+      "argv": [
+        "coverage_gate.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\wnt-abstract\\model.json",
+        "--out",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\coverage_schematic.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "PASS [editable_source] pipeline emits layered SVG + model.json as editable master source",
+        "PASS [export_format] pipeline exports 300-dpi PNG + vector PDF via export_svg.py",
+        "summary: pass=6 fail=0 warn=0"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    },
+    {
+      "step": "make_abstract_schematic",
+      "argv": [
+        "make_abstract.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\wnt-abstract\\model.json",
+        "-o",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\figure.svg",
+        "--report",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\layout.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "rendered: C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\figure.svg canvas=1200x1074 panels=4 nodes=6 edges=5"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    },
+    {
+      "step": "verify_abstract_schematic",
+      "argv": [
+        "verify_abstract.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\wnt-abstract\\model.json",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\figure.svg",
+        "--out",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\verify.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "PASS [encoding_value_monotonic] enc1: rendered magnitude monotonic with value (3 entries)",
+        "PASS [annotation_coverage] annotation drawn: cond1",
+        "summary: pass=32 fail=0 warn=0"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    },
+    {
+      "step": "render_data_chart",
+      "argv": [
+        "render_data_chart.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\data-chart\\chart-spec.json",
+        "-o",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\chart.svg",
+        "--report",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\chart_report.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "rendered: C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\chart.svg canvas=572x518 kind=bar series=1 categories=3",
+        "report: C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\chart_report.json checks=1 fails=0"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    },
+    {
+      "step": "coverage_gate_chart",
+      "argv": [
+        "coverage_gate.py",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\wnt-abstract\\model.json",
+        "--chart",
+        "C:\\Users\\35516\\Desktop\\boer\\zzu-p2\\05-科研图形摘要\\skill\\examples\\data-chart\\chart-spec.json",
+        "--out",
+        "C:\\Users\\35516\\Desktop\\boer\\_work\\ga_kinds\\coverage_chart.json"
+      ],
+      "exit": 0,
+      "stdout_tail": [
+        "PASS [editable_source] pipeline emits layered SVG + model.json as editable master source",
+        "PASS [export_format] pipeline exports 300-dpi PNG + vector PDF via export_svg.py",
+        "summary: pass=6 fail=0 warn=0"
+      ],
+      "stderr_tail": [],
+      "ok": true
+    }
+  ],
+  "summary": "6/6 steps passed"
+}

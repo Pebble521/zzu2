@@ -1,0 +1,49 @@
+{
+  "id": "chart1",
+  "kind": "bar",
+  "title": "Compound X reduces cell viability in a dose-dependent manner",
+  "panel": "results",
+  "source": {"file": "data.csv", "sha256": "示例占位，运行 parse_sources.py 时以实际 sha256 为准"},
+  "x_axis": {"label": "Treatment", "categories": ["ctrl", "1 µM", "10 µM"]},
+  "y_axis": {"label": "Cell viability", "unit": "%", "baseline": 0},
+  "series": [
+    {
+      "id": "s1",
+      "label": "Compound X",
+      "color": "#dbeafe",
+      "points": [
+        {
+          "x": "ctrl",
+          "value": 100.0,
+          "value_label": "100.0%",
+          "error": 3.2,
+          "evidence": {"quote": "ctrl,100.0,3.2", "locator": "data.csv 第 2 行", "source": "data.csv"}
+        },
+        {
+          "x": "1 µM",
+          "value": 58.2,
+          "value_label": "58.2%",
+          "error": 2.1,
+          "evidence": {"quote": "1_uM,58.2,2.1", "locator": "data.csv 第 3 行", "source": "data.csv"}
+        },
+        {
+          "x": "10 µM",
+          "value": 12.6,
+          "value_label": "12.6%",
+          "error": 1.4,
+          "evidence": {"quote": "10_uM,12.6,1.4", "locator": "data.csv 第 4 行", "source": "data.csv"}
+        }
+      ]
+    }
+  ],
+  "legend": {"show": true},
+  "significance": [
+    {
+      "x0": "ctrl",
+      "x1": "10 µM",
+      "series": "s1",
+      "label": "p<0.001",
+      "evidence": {"quote": "示例显著性标记（示意输出，非正式案例）", "locator": "示例", "source": "示例"}
+    }
+  ]
+}
