@@ -1,0 +1,843 @@
+#!/usr/bin/env python3
+"""Render a layered, traceable SVG schematic from a figure model (model.json).
+
+The SVG is the editable master source. Every node, edge and group carries
+data-* attributes that let a reviewer recover the verbatim source quote,
+locator and provenance for that element. Layout is deterministic (topological
+layering). The canvas grows when content needs more room; nothing is clipped.
+
+Exit codes: 0 ok, 1 model/usage error, 2 could not load symbols.
+"""
+import argparse
+import hashlib
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SYMBOLS_PATH = HERE.parent / "symbols" / "symbols.json"
+
+INK = "#1f2937"
+GROUP_FILL = "#f3f4f6"
+GROUP_STROKE = "#9ca3af"
+BG = "#ffffff"
+NODE_FONT = 13
+TYPE_FONT = 10
+TITLE_FONT = 15
+LEGEND_FONT = 11
+LINE_HEIGHT = 16
+PAD_X = 12
+PAD_Y = 9
+TYPE_GAP = 15
+COL_GAP = 120
+ROW_GAP = 26
+MARGIN = 60
+MAX_LINE_CHARS = 18
+MIN_NODE_W = 70
+MIN_NODE_H = 30
+
+EDGE_TYPES = {"activates", "inhibits", "binds", "modifies", "transports",
+              "recruits", "indirect", "precedes"}
+ARROW_TYPES = {"activates", "modifies", "transports", "recruits", "indirect", "precedes"}
+DIRECTED = {"activates", "inhibits", "modifies", "transports", "recruits",
+            "indirect", "precedes"}
+
+
+def load_symbols():
+    try:
+        return json.loads(SYMBOLS_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: cannot load {SYMBOLS_PATH}: {exc}", file=sys.stderr)
+        sys.exit(2)
+
+
+def esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def sanitize_id(s):
+    return re.sub(r"[^A-Za-z0-9_\-]", "_", str(s))
+
+
+def wrap_text(text, max_chars):
+    text = str(text)
+    if not text:
+        return [""]
+    words = text.split()
+    if not words:
+        return [text]
+    lines = []
+    cur = ""
+    for w in words:
+        while len(w) > max_chars:
+            if cur:
+                lines.append(cur)
+                cur = ""
+            lines.append(w[:max_chars])
+            w = w[max_chars:]
+        if cur and len(cur) + 1 + len(w) > max_chars:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w) if cur else w
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def color_for_type(etype, palette):
+    if not palette:
+        return "#e2e8f0"
+    h = hashlib.md5(str(etype).encode("utf-8")).digest()
+    idx = h[0] % len(palette)
+    return palette[idx]
+
+
+def node_size(entity):
+    label_lines = wrap_text(entity.get("label", ""), MAX_LINE_CHARS)
+    n_lines = max(1, len(label_lines))
+    longest = max(len(ln) for ln in label_lines)
+    w = max(MIN_NODE_W, 2 * PAD_X + longest * (NODE_FONT * 0.62))
+    etype = entity.get("type") or ""
+    if etype:
+        type_w = 2 * PAD_X + len(etype) * (TYPE_FONT * 0.60)
+        w = max(w, type_w)
+    h = 2 * PAD_Y + n_lines * LINE_HEIGHT
+    if etype:
+        h += TYPE_GAP
+    h = max(MIN_NODE_H, h)
+    return w, h, label_lines
+
+
+def compute_ranks(entities, relations, groups):
+    """Return (rank: id->int, broken: list of warnings).
+
+    Group endpoints are expanded to their member entities for ranking, so an
+    edge "Wnt -| complex" ranks Wnt before the complex's members and an edge
+    "complex -> beta-catenin" ranks the members before beta-catenin. Drawing
+    still emits ONE edge to/from the group box; ranking only decides column
+    order."""
+    entity_ids = {e["id"] for e in entities}
+    entity_order = [e["id"] for e in entities]  # deterministic tie-break order
+    group_members = {g["id"]: g.get("members", []) for g in groups}
+
+    def resolve(nid, seen=None):
+        if nid in entity_ids:
+            return [nid]
+        if nid in group_members:
+            seen = seen or set()
+            if nid in seen:
+                return []
+            seen = seen | {nid}
+            out = []
+            for m in group_members[nid]:
+                out.extend(resolve(m, seen))
+            return [x for x in out if x in entity_ids]
+        return []
+
+    edges = []
+    for r in relations:
+        if r.get("type") not in DIRECTED:
+            continue
+        d = r.get("direction")
+        if d == "A_to_B":
+            s, t = r.get("from"), r.get("to")
+        elif d == "B_to_A":
+            s, t = r.get("to"), r.get("from")
+        else:
+            continue
+        for a in resolve(s):
+            for b in resolve(t):
+                if a != b:
+                    edges.append((a, b))
+    edges = list(dict.fromkeys(edges))
+
+    # break cycles deterministically (DFS back-edge removal)
+    broken = []
+    adj = {}
+    for s, t in edges:
+        adj.setdefault(s, []).append(t)
+
+    def find_back_edge():
+        WHITE, GRAY, BLACK = 0, 1, 2
+        color = {n: WHITE for n in entity_order}
+
+        def visit(n, path_set):
+            color[n] = GRAY
+            path_set.add(n)
+            for m in adj.get(n, []):
+                if color[m] == GRAY:
+                    return (n, m)
+                if color[m] == WHITE:
+                    r = visit(m, path_set)
+                    if r:
+                        return r
+            path_set.discard(n)
+            color[n] = BLACK
+            return None
+
+        for n in entity_order:
+            if color.get(n) == WHITE:
+                r = visit(n, set())
+                if r:
+                    return r
+        return None
+
+    while True:
+        be = find_back_edge()
+        if not be:
+            break
+        s, t = be
+        if s in adj and t in adj[s]:
+            adj[s].remove(t)
+            if not adj[s]:
+                del adj[s]
+        broken.append(f"cycle_broken_for_layout: removed edge {s} -> {t}")
+
+    # longest-path layering over the now-DAG adjacency
+    indeg = {n: 0 for n in entity_order}
+    for s in adj:
+        for t in adj[s]:
+            indeg[t] = indeg.get(t, 0) + 1
+    rank = {n: 0 for n in entity_order}
+    # Kahn topological order
+    from collections import deque
+    q = deque(n for n in entity_order if indeg.get(n, 0) == 0)
+    topo = []
+    while q:
+        n = q.popleft()
+        topo.append(n)
+        for m in adj.get(n, []):
+            indeg[m] -= 1
+            if indeg[m] == 0:
+                q.append(m)
+    # remaining (shouldn't happen after cycle breaking) get rank 0
+    for n in topo:
+        for m in adj.get(n, []):
+            rank[m] = max(rank[m], rank[n] + 1)
+    return rank, broken, group_members
+
+
+def effective_rank(nid, rank, group_members):
+    """Rank of an entity or group id, for forward/back edge classification.
+    A group's rank is the mean of its members' ranks (recursive)."""
+    if nid in rank:
+        return rank[nid]
+    members = group_members.get(nid, [])
+    rs = [effective_rank(m, rank, group_members) for m in members]
+    return sum(rs) / len(rs) if rs else 0.0
+
+
+def trim_segment_to_rect(cx, cy, w, h, x1, y1, x2, y2):
+    """Clip segment P1->P2 to the rectangle; return (sx,sy,ex,ey) of the part
+    inside the rect, or None. Used to find the entry point at the far side."""
+    xmin, xmax = cx - w / 2, cx + w / 2
+    ymin, ymax = cy - h / 2, cy + h / 2
+    t0, t1 = 0.0, 1.0
+    dx, dy = x2 - x1, y2 - y1
+    p = [-dx, dx, -dy, dy]
+    q = [x1 - xmin, xmax - x1, y1 - ymin, ymax - y1]
+    for i in range(4):
+        if abs(p[i]) < 1e-9:
+            if q[i] < 0:
+                return None
+        else:
+            t = q[i] / p[i]
+            if p[i] < 0:
+                if t > t1:
+                    return None
+                if t > t0:
+                    t0 = t
+            else:
+                if t < t0:
+                    return None
+                if t < t1:
+                    t1 = t
+    if t1 <= t0:
+        return None
+    return (x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy)
+
+
+def point_in_rect(px, py, cx, cy, w, h):
+    return abs(px - cx) <= w / 2 + 1e-6 and abs(py - cy) <= h / 2 + 1e-6
+
+
+def trim_quad(p0, ctrl, p2, src_rect, dst_rect):
+    """Trim a quadratic (center-to-center) to the outside of src_rect and the
+    outside of dst_rect. Returns (start_point, end_point)."""
+    N = 96
+
+    def pt(t):
+        u = 1 - t
+        return (u * u * p0[0] + 2 * u * t * ctrl[0] + t * t * p2[0],
+                u * u * p0[1] + 2 * u * t * ctrl[1] + t * t * p2[1])
+
+    pts = [pt(i / N) for i in range(N + 1)]
+    # start: first point outside src rect
+    start = pts[0]
+    for p in pts:
+        if not point_in_rect(p[0], p[1], *src_rect):
+            start = p
+            break
+    # end: first point inside dst rect (tip) — but we want just outside; use
+    # the point just before entering dst, then nudge outward by 2px along the
+    # last segment for a clean arrowhead.
+    end = pts[-1]
+    prev = end
+    for i in range(N + 1):
+        if point_in_rect(pts[i][0], pts[i][1], *dst_rect):
+            end = pts[i]
+            break
+        prev = pts[i]
+    # nudge end back to prev (boundary outside)
+    if point_in_rect(end[0], end[1], *dst_rect) and prev is not None:
+        end = prev
+    return start, end
+
+
+def draw_marker_defs():
+    return (
+        '<marker id="mk-arrow" viewBox="0 0 10 10" refX="9.5" refY="5" '
+        'markerWidth="8" markerHeight="8" orient="auto-start-reverse">'
+        f'<path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker>\n'
+        '<marker id="mk-bar" viewBox="0 0 10 10" refX="8.5" refY="5" '
+        'markerWidth="7" markerHeight="7" orient="auto">'
+        f'<path d="M8.5,0 L8.5,10" stroke="{INK}" stroke-width="2.6"/></marker>\n'
+        '<marker id="mk-dot" viewBox="0 0 10 10" refX="5" refY="5" '
+        'markerWidth="6" markerHeight="6" orient="auto">'
+        f'<circle cx="5" cy="5" r="3" fill="{INK}"/></marker>'
+    )
+
+
+# compartment layout constants (biological topology)
+COMP_TOP_MARGIN = 40
+COMP_GAP = 16
+COMP_LABEL_H = 22
+COMP_MIN_H = 96
+MEMBRANE_H = 72
+MEMBRANE_STACK_GAP = 4
+
+
+def _layout_groups(groups, node_boxes, warnings):
+    """Place containment boxes as bounding boxes of their members."""
+    group_boxes = {}
+    pending = list(groups)
+    guard = 0
+    while pending and guard < 1000:
+        guard += 1
+        progressed = False
+        for g in list(pending):
+            if all(m in node_boxes or m in group_boxes for m in g.get("members", [])):
+                boxes = [node_boxes.get(m) or group_boxes.get(m) for m in g["members"]]
+                min_x = min(b[0] - b[2] / 2 for b in boxes)
+                max_x = max(b[0] + b[2] / 2 for b in boxes)
+                min_y = min(b[1] - b[3] / 2 for b in boxes)
+                max_y = max(b[1] + b[3] / 2 for b in boxes)
+                pad = 14
+                label_h = 18 if g.get("label") else 0
+                bx = min_x - pad
+                by = min_y - pad - label_h
+                bw = max_x - min_x + 2 * pad
+                bh = max_y - min_y + 2 * pad + label_h
+                group_boxes[g["id"]] = (bx + bw / 2, by + bh / 2, bw, bh)
+                pending.remove(g)
+                progressed = True
+                break
+        if not progressed:
+            for g in pending:
+                warnings.append(f"group_member_not_laid_out: {g.get('id')}")
+            break
+    return group_boxes
+
+
+def layout_with_compartments(entities, groups, sizes, rank, compartments, symbols):
+    """Lay out nodes into vertical compartment bands (top→bottom), ordered
+    left→right by causal rank inside each band. Membrane compartments draw a
+    membrane line; transmembrane entities sit on it. Returns
+    (node_boxes, group_boxes, canvas_w, canvas_h, warnings, comp_bands)."""
+    warnings = []
+    comp_list = list(compartments)
+    comp_order = {c.get("id"): i for i, c in enumerate(comp_list)}
+    membrane_ids = set(symbols.get("compartments", {}).get("membrane_compartments", []))
+    default_tints = symbols.get("compartments", {}).get("default_tints", {})
+    infer = symbols.get("compartment_inference") or {}
+    for c in comp_list:
+        if c.get("membrane") is True:
+            membrane_ids.add(c.get("id"))
+
+    # assign each entity to a compartment (explicit or inferred from type)
+    ent_comp = {}
+    for e in entities:
+        comp = e.get("compartment")
+        if not comp:
+            comp = infer.get(e.get("type", ""), "cytoplasm")
+        if comp not in comp_order:
+            comp = comp_list[0]["id"]
+            warnings.append(f"entity_unknown_compartment: {e.get('id')} -> {comp}")
+        ent_comp[e["id"]] = comp
+
+    # x positions by rank (left→right causal order, global max width per column)
+    rank_cols = sorted({rank.get(e["id"], 0) for e in entities})
+    col_x = {}
+    cursor = MARGIN
+    for r in rank_cols:
+        ids = [e["id"] for e in entities if rank.get(e["id"], 0) == r]
+        w = max(sizes[i][0] for i in ids) if ids else MIN_NODE_W
+        col_x[r] = cursor + w / 2
+        cursor += w + COL_GAP
+    content_right = cursor - COL_GAP + MARGIN
+
+    # group entities by (compartment, rank) for vertical stacking
+    stacks = {}
+    for e in entities:
+        eid = e["id"]
+        stacks.setdefault((ent_comp[eid], rank.get(eid, 0)), []).append(eid)
+
+    # compute band geometry top→bottom
+    comp_bands = []
+    band_map = {}
+    y_top = COMP_TOP_MARGIN
+    for c in comp_list:
+        cid = c.get("id")
+        label = c.get("label", cid)
+        is_membrane = cid in membrane_ids
+        if is_membrane:
+            h = MEMBRANE_H
+        else:
+            max_stack = max((len(ids) for (comp, _r), ids in stacks.items() if comp == cid),
+                            default=1)
+            h = max(COMP_MIN_H, COMP_LABEL_H + max_stack * (ROW_GAP + MIN_NODE_H) + ROW_GAP)
+        band = {"id": cid, "label": label, "membrane": is_membrane,
+                "y_top": y_top, "y_bottom": y_top + h, "y_center": y_top + h / 2,
+                "tint": c.get("tint") or default_tints.get(cid) or "#ffffff"}
+        comp_bands.append(band)
+        band_map[cid] = band
+        y_top += h + COMP_GAP
+
+    # place nodes
+    node_boxes = {}
+    for e in entities:
+        eid = e["id"]
+        comp = ent_comp[eid]
+        r = rank.get(eid, 0)
+        w, h, _ = sizes[eid]
+        cx = col_x.get(r, MARGIN + w / 2)
+        band = band_map.get(comp)
+        if band is None:
+            cy = COMP_TOP_MARGIN
+            warnings.append(f"entity_compartment_not_drawn: {eid} -> {comp}")
+        else:
+            ids = stacks.get((comp, r), [eid])
+            n = len(ids)
+            gap = MEMBRANE_STACK_GAP if band["membrane"] else ROW_GAP
+            total_h = sum(sizes[i][1] for i in ids) + gap * (n - 1)
+            cy_start = band["y_center"] - total_h / 2
+            idx = ids.index(eid)
+            cy = cy_start + sum(sizes[i][1] for i in ids[:idx]) + gap * idx + h / 2
+        node_boxes[eid] = (cx, cy, w, h)
+
+    group_boxes = _layout_groups(groups, node_boxes, warnings)
+    canvas_w = max(900, int(content_right + MARGIN))
+    canvas_h = int(y_top + MARGIN)
+    return node_boxes, group_boxes, canvas_w, canvas_h, warnings, comp_bands, ent_comp
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("model")
+    ap.add_argument("-o", "--out", default="figure.svg")
+    ap.add_argument("--report", default="layout.json")
+    args = ap.parse_args(argv)
+
+    symbols = load_symbols()
+    rel_syms = symbols.get("relation_types", {})
+    palette = symbols.get("palette", [])
+
+    try:
+        model = json.loads(Path(args.model).read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: cannot read model {args.model}: {exc}", file=sys.stderr)
+        return 1
+
+    entities = model.get("entities", [])
+    relations = model.get("relations", [])
+    groups = model.get("groups", [])
+    warnings = []
+    report = {}
+
+    sizes = {}
+    for e in entities:
+        w, h, lines = node_size(e)
+        sizes[e["id"]] = (w, h, lines)
+
+    rank, broken, group_members = compute_ranks(entities, relations, groups)
+    warnings.extend(broken)
+
+    compartments = model.get("compartments") or []
+    comp_bands = None
+    ent_comp = {}
+    if compartments:
+        node_boxes, group_boxes, canvas_w, canvas_h, cwarns, comp_bands, ent_comp = \
+            layout_with_compartments(entities, groups, sizes, rank, compartments, symbols)
+        warnings.extend(cwarns)
+    else:
+        # order entities within a rank by their original order, then by label
+        by_rank = {}
+        for i, e in enumerate(entities):
+            by_rank.setdefault(rank.get(e["id"], 0), []).append((i, e["id"]))
+        for r in by_rank:
+            by_rank[r].sort()
+
+        # compute column x positions
+        cols = sorted(by_rank.keys())
+        col_x = {}
+        cursor = MARGIN
+        for r in cols:
+            col_w = max(sizes[i][0] for _, i in by_rank[r]) if by_rank[r] else MIN_NODE_W
+            col_x[r] = cursor + col_w / 2
+            cursor += col_w + COL_GAP
+        content_right = cursor - COL_GAP + MARGIN
+
+        # compute y positions: stack nodes in each rank, center the rank
+        rank_heights = {}
+        for r in cols:
+            ids = [i for _, i in by_rank[r]]
+            total_h = sum(sizes[i][1] for i in ids) + ROW_GAP * max(0, len(ids) - 1)
+            rank_heights[r] = total_h
+        max_rank_h = max(rank_heights.values()) if rank_heights else 100
+        canvas_h = max(600, max_rank_h + 2 * MARGIN)
+
+        node_boxes = {}  # id -> (cx, cy, w, h)
+        for r in cols:
+            ids = [i for _, i in by_rank[r]]
+            total_h = rank_heights[r]
+            y_cursor = (canvas_h - total_h) / 2
+            for i in ids:
+                w, h, _ = sizes[i]
+                cy = y_cursor + h / 2
+                node_boxes[i] = (col_x[r], cy, w, h)
+                y_cursor += h + ROW_GAP
+
+        group_boxes = _layout_groups(groups, node_boxes, warnings)
+        canvas_w = max(900, int(content_right + MARGIN))
+
+    # title area offset (shift everything down by title_h)
+    title_h = 0
+    title = model.get("title")
+    fig_label = model.get("figure_label")
+    if title:
+        title_h += TITLE_FONT + 10
+    if fig_label:
+        title_h += TITLE_FONT + 4
+    if title_h:
+        for i in node_boxes:
+            node_boxes[i] = (node_boxes[i][0], node_boxes[i][1] + title_h,
+                             node_boxes[i][2], node_boxes[i][3])
+        for gid in group_boxes:
+            group_boxes[gid] = (group_boxes[gid][0], group_boxes[gid][1] + title_h,
+                                group_boxes[gid][2], group_boxes[gid][3])
+        canvas_h += title_h
+        if comp_bands:
+            for b in comp_bands:
+                b["y_top"] += title_h
+                b["y_bottom"] += title_h
+                b["y_center"] += title_h
+
+    if canvas_w > 900 or canvas_h > 600:
+        warnings.append(f"canvas_expanded: {canvas_w}x{canvas_h}")
+
+    # build SVG
+    parts = []
+    parts.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{canvas_w}" '
+                 f'height="{int(canvas_h)}" viewBox="0 0 {canvas_w} {int(canvas_h)}" '
+                 f'font-family="Arial, Helvetica, sans-serif">')
+    parts.append('<defs>')
+    parts.append(draw_marker_defs())
+    parts.append('</defs>')
+    parts.append(f'<rect class="canvas-bg" x="0" y="0" width="{canvas_w}" '
+                 f'height="{int(canvas_h)}" fill="{BG}"/>')
+
+    # title
+    ty = MARGIN
+    if fig_label:
+        parts.append(f'<text class="figure-label" x="{MARGIN}" y="{ty + TITLE_FONT}" '
+                     f'font-size="{TITLE_FONT}" font-weight="bold" fill="{INK}">'
+                     f'{esc(fig_label)}</text>')
+        ty += TITLE_FONT + 4
+    if title:
+        parts.append(f'<text class="figure-title" x="{MARGIN}" y="{ty + TITLE_FONT}" '
+                     f'font-size="{TITLE_FONT}" font-weight="bold" fill="{INK}">'
+                     f'{esc(title)}</text>')
+
+    # compartment bands layer (biological topology: extracellular / membrane /
+    # cytoplasm / nucleus), drawn behind everything else
+    if comp_bands:
+        parts.append('<g class="layer" id="layer-compartments">')
+        for b in comp_bands:
+            battrs = (f'data-compartment-id="{esc(b["id"])}" '
+                      f'data-y-top="{b["y_top"]:.1f}" data-y-bottom="{b["y_bottom"]:.1f}" '
+                      f'data-membrane="{"true" if b["membrane"] else "false"}"')
+            parts.append(f'<g class="compartment" id="compartment-{sanitize_id(b["id"])}" '
+                         f'{battrs}>')
+            if b["tint"] and b["tint"] != "#ffffff":
+                parts.append(f'<rect x="0" y="{b["y_top"]:.1f}" width="{canvas_w}" '
+                             f'height="{b["y_bottom"] - b["y_top"]:.1f}" fill="{b["tint"]}" '
+                             f'stroke="none"/>')
+            if b["membrane"]:
+                yc = b["y_center"]
+                parts.append(f'<line x1="0" y1="{yc - 3:.1f}" x2="{canvas_w}" y2="{yc - 3:.1f}" '
+                             f'stroke="{INK}" stroke-width="2" opacity="0.55"/>')
+                parts.append(f'<line x1="0" y1="{yc + 3:.1f}" x2="{canvas_w}" y2="{yc + 3:.1f}" '
+                             f'stroke="{INK}" stroke-width="2" opacity="0.55"/>')
+            if b["label"]:
+                parts.append(f'<text class="compartment-label" x="8" y="{b["y_top"] + 14:.1f}" '
+                             f'font-size="{LEGEND_FONT}" fill="#374151" font-weight="bold">'
+                             f'{esc(b["label"])}</text>')
+            parts.append('</g>')
+        parts.append('</g>')
+
+    # groups layer
+    parts.append('<g class="layer" id="layer-groups">')
+    for g in groups:
+        if g["id"] not in group_boxes:
+            continue
+        cx, cy, w, h = group_boxes[g["id"]]
+        ev = g.get("evidence") or {}
+        attrs = (f'data-group-id="{esc(g["id"])}" data-label="{esc(g.get("label", ""))}" '
+                 f'data-evidence-quote="{esc(ev.get("quote", ""))}" '
+                 f'data-evidence-locator="{esc(ev.get("locator", ""))}" '
+                 f'data-evidence-source="{esc(ev.get("source", ""))}"')
+        parts.append(f'<g class="group" id="group-{sanitize_id(g["id"])}" {attrs}>')
+        parts.append(f'<rect x="{cx - w/2:.1f}" y="{cy - h/2:.1f}" width="{w:.1f}" '
+                     f'height="{h:.1f}" fill="{GROUP_FILL}" stroke="{GROUP_STROKE}" '
+                     f'stroke-width="1.4" stroke-dasharray="4 3" rx="8"/>')
+        if g.get("label"):
+            parts.append(f'<text class="group-label" x="{cx - w/2 + 8:.1f}" '
+                         f'y="{cy - h/2 + 14:.1f}" font-size="{LEGEND_FONT}" '
+                         f'fill="{INK}" font-weight="bold">{esc(g["label"])}</text>')
+        parts.append('</g>')
+    parts.append('</g>')
+
+    # edges layer
+    parts.append('<g class="layer" id="layer-edges">')
+    for r in relations:
+        rtype = r.get("type")
+        if rtype not in EDGE_TYPES:
+            continue
+        frm, to = r.get("from"), r.get("to")
+        direction = r.get("direction", "A_to_B")
+        if direction == "A_to_B":
+            src_id, dst_id = frm, to
+        elif direction == "B_to_A":
+            src_id, dst_id = to, frm
+        else:
+            src_id, dst_id = frm, to
+
+        src_box = node_boxes.get(src_id) or group_boxes.get(src_id)
+        dst_box = node_boxes.get(dst_id) or group_boxes.get(dst_id)
+        if not src_box or not dst_box:
+            warnings.append(f"edge_endpoint_missing: {r.get('id')} ({src_id} -> {dst_id})")
+            continue
+
+        sx, sy = src_box[0], src_box[1]
+        tx, ty = dst_box[0], dst_box[1]
+        sym = rel_syms.get(rtype, {})
+        line_style = sym.get("line", "solid")
+        if r.get("direct") is False:
+            line_style = "dashed"
+        if direction == "unknown":
+            line_style = "dashed"
+        dash = ' stroke-dasharray="7 5"' if line_style == "dashed" else ""
+
+        # marker assignment
+        marker_end = ""
+        marker_start = ""
+        if direction == "unknown":
+            pass
+        elif rtype == "inhibits":
+            marker_end = ' marker-end="url(#mk-bar)"'
+        elif rtype in ARROW_TYPES:
+            marker_end = ' marker-end="url(#mk-arrow)"'
+            if direction == "bidirectional":
+                marker_start = ' marker-start="url(#mk-arrow)"'
+
+        r_rank = effective_rank(src_id, rank, group_members)
+        t_rank = effective_rank(dst_id, rank, group_members)
+
+        path_d = ""
+        axis = ""
+        if src_id == dst_id:
+            # self loop above the node
+            x, y, w, h = src_box
+            x1, y1 = x - w/4, y - h/2
+            x2, y2 = x + w/4, y - h/2
+            ctrl_y = y - h/2 - 42
+            path_d = (f"M {x1:.1f} {y1:.1f} Q {x:.1f} {ctrl_y:.1f} "
+                      f"{x2:.1f} {y2:.1f}")
+            axis = f"{x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f}"
+        elif t_rank > r_rank:
+            # forward straight edge: exit point of source rect + entry point of
+            # target rect along the centre-to-centre segment.
+            src_clip = trim_segment_to_rect(sx, sy, src_box[2], src_box[3], sx, sy, tx, ty)
+            if src_clip:
+                x1, y1 = src_clip[2], src_clip[3]
+            else:
+                x1, y1 = sx, sy
+            tgt_clip = trim_segment_to_rect(tx, ty, dst_box[2], dst_box[3], sx, sy, tx, ty)
+            if tgt_clip:
+                x2, y2 = tgt_clip[0], tgt_clip[1]
+            else:
+                x2, y2 = tx, ty
+            path_d = f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}"
+            axis = f"{x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f}"
+        else:
+            # same-rank / back edge: gentle curve bowing to the open side
+            dx, dy = tx - sx, ty - sy
+            if abs(dx) < abs(dy):
+                # mostly vertical (stacked in one column): bow right into the
+                # inter-column gap, away from the left margin
+                ctrl = ((sx + tx) / 2 + 72, (sy + ty) / 2)
+            else:
+                # mostly horizontal: bow upward over the intervening columns
+                ctrl = ((sx + tx) / 2, (sy + ty) / 2 - 64)
+            start, end = trim_quad((sx, sy), ctrl, (tx, ty),
+                                   (sx, sy, src_box[2] + 8, src_box[3] + 8),
+                                   (tx, ty, dst_box[2], dst_box[3]))
+            path_d = (f"M {start[0]:.1f} {start[1]:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} "
+                      f"{end[0]:.1f} {end[1]:.1f}")
+            axis = f"{start[0]:.1f},{start[1]:.1f},{end[0]:.1f},{end[1]:.1f}"
+
+        ev = r.get("evidence") or {}
+        label = r.get("label") or sym.get("default_label", "")
+        if direction == "unknown":
+            label = label or "?"
+        attrs = (f'data-relation-id="{esc(r.get("id", ""))}" data-from="{esc(frm)}" '
+                 f'data-to="{esc(to)}" data-type="{esc(rtype)}" '
+                 f'data-direction="{esc(direction)}" '
+                 f'data-axis="{axis}" '
+                 f'data-evidence-quote="{esc(ev.get("quote", ""))}" '
+                 f'data-evidence-locator="{esc(ev.get("locator", ""))}" '
+                 f'data-evidence-source="{esc(ev.get("source", ""))}"')
+        parts.append(f'<g class="edge" id="edge-{sanitize_id(r.get("id", ""))}" {attrs}>')
+        parts.append(f'<path class="edge-path" d="{path_d}" fill="none" stroke="{INK}" '
+                     f'stroke-width="2"{dash}{marker_end}{marker_start}/>')
+        parts.append(f'<path class="edge-axis" data-role="edge-axis" d="{path_d}" '
+                     f'fill="none" stroke="none"/>')
+        if label:
+            lx, ly = (sx + tx) / 2, (sy + ty) / 2 - 8
+            if src_id != dst_id and " Q " in path_d:
+                if abs(tx - sx) < abs(ty - sy):
+                    lx, ly = (sx + tx) / 2 + 46, (sy + ty) / 2
+                else:
+                    lx, ly = (sx + tx) / 2, (sy + ty) / 2 - 42
+            parts.append(f'<text class="edge-label" x="{lx:.1f}" y="{ly:.1f}" '
+                         f'font-size="{LEGEND_FONT}" fill="{INK}" text-anchor="middle">'
+                         f'{esc(label)}</text>')
+        parts.append('</g>')
+    parts.append('</g>')
+
+    # nodes layer
+    parts.append('<g class="layer" id="layer-nodes">')
+    for e in entities:
+        if e["id"] not in node_boxes:
+            continue
+        cx, cy, w, h = node_boxes[e["id"]]
+        _, _, lines = sizes[e["id"]]
+        ev = e.get("evidence") or {}
+        fill = e.get("color") or color_for_type(e.get("type", ""), palette)
+        bio_types = symbols.get("bio_entity_types", {})
+        italic_label = (bio_types.get(e.get("type", ""), {}).get("italic_label", False)
+                        or e.get("label_style") == "italic")
+        label_style = ' font-style="italic"' if italic_label else ""
+        attrs = (f'data-entity-id="{esc(e["id"])}" data-label="{esc(e.get("label", ""))}" '
+                 f'data-type="{esc(e.get("type", ""))}" '
+                 f'data-compartment="{esc(ent_comp.get(e["id"], ""))}" '
+                 f'data-cx="{cx:.1f}" data-cy="{cy:.1f}" data-w="{w:.1f}" data-h="{h:.1f}" '
+                 f'data-evidence-quote="{esc(ev.get("quote", ""))}" '
+                 f'data-evidence-locator="{esc(ev.get("locator", ""))}" '
+                 f'data-evidence-source="{esc(ev.get("source", ""))}"')
+        parts.append(f'<g class="node" id="node-{sanitize_id(e["id"])}" {attrs}>')
+        parts.append(f'<rect x="{cx - w/2:.1f}" y="{cy - h/2:.1f}" width="{w:.1f}" '
+                     f'height="{h:.1f}" rx="6" fill="{fill}" stroke="{INK}" '
+                     f'stroke-width="1.5"/>')
+        # label text centered; if type present, shift label up slightly
+        text_block_h = len(lines) * LINE_HEIGHT
+        start_y = cy - text_block_h / 2 + LINE_HEIGHT - 4
+        if e.get("type"):
+            start_y -= TYPE_GAP / 2
+        for li, ln in enumerate(lines):
+            parts.append(f'<text class="node-label" x="{cx:.1f}" y="{start_y + li*LINE_HEIGHT:.1f}" '
+                         f'font-size="{NODE_FONT}" fill="{INK}" text-anchor="middle"'
+                         f'{label_style}>'
+                         f'{esc(ln)}</text>')
+        if e.get("type"):
+            tyy = cy + text_block_h / 2 + TYPE_GAP / 2 + 2
+            parts.append(f'<text class="node-type" x="{cx:.1f}" y="{tyy:.1f}" '
+                         f'font-size="{TYPE_FONT}" fill="#4b5563" text-anchor="middle" '
+                         f'font-style="italic">{esc(e["type"])}</text>')
+        parts.append('</g>')
+    parts.append('</g>')
+
+    # legend layer
+    drawn_types = sorted({r.get("type") for r in relations if r.get("type") in EDGE_TYPES})
+    if drawn_types:
+        parts.append('<g class="layer" id="layer-legend">')
+        lx = MARGIN
+        ly = int(canvas_h) - 26
+        names = {
+            "activates": "activates / promotes",
+            "inhibits": "inhibits / represses",
+            "binds": "binds (non-directional)",
+            "modifies": "modifies",
+            "transports": "transports / translocates",
+            "recruits": "recruits",
+            "indirect": "indirect / inferred",
+            "precedes": "precedes (sequence)",
+        }
+        cx = lx
+        for t in drawn_types:
+            label = names.get(t, t)
+            text_w = len(label) * LEGEND_FONT * 0.6 + 46
+            if t == "inhibits":
+                parts.append(f'<line x1="{cx}" y1="{ly}" x2="{cx+28}" y2="{ly}" '
+                             f'stroke="{INK}" stroke-width="2" marker-end="url(#mk-bar)"/>')
+            elif t in ARROW_TYPES:
+                dash = ' stroke-dasharray="7 5"' if rel_syms.get(t, {}).get("line") == "dashed" else ""
+                parts.append(f'<line x1="{cx}" y1="{ly}" x2="{cx+28}" y2="{ly}" '
+                             f'stroke="{INK}" stroke-width="2"{dash} marker-end="url(#mk-arrow)"/>')
+            else:
+                parts.append(f'<line x1="{cx}" y1="{ly}" x2="{cx+28}" y2="{ly}" '
+                             f'stroke="{INK}" stroke-width="2"/>')
+            parts.append(f'<text x="{cx+32}" y="{ly+4}" font-size="{LEGEND_FONT}" '
+                         f'fill="{INK}">{esc(label)}</text>')
+            cx += text_w
+        parts.append('</g>')
+
+    parts.append('</svg>')
+    svg = "\n".join(parts)
+
+    Path(args.out).write_text(svg, encoding="utf-8")
+    report = {
+        "canvas": {"width": canvas_w, "height": int(canvas_h)},
+        "nodes": {k: {"cx": round(v[0], 1), "cy": round(v[1], 1),
+                      "w": round(v[2], 1), "h": round(v[3], 1)}
+                  for k, v in node_boxes.items()},
+        "groups": {k: {"cx": round(v[0], 1), "cy": round(v[1], 1),
+                       "w": round(v[2], 1), "h": round(v[3], 1)}
+                   for k, v in group_boxes.items()},
+        "warnings": warnings,
+    }
+    Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2),
+                                 encoding="utf-8")
+    for w in warnings:
+        print(f"WARN  {w}")
+    print(f"rendered: {args.out} canvas={canvas_w}x{int(canvas_h)} "
+          f"nodes={len(node_boxes)} edges={len([r for r in relations if r.get('type') in EDGE_TYPES])}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
