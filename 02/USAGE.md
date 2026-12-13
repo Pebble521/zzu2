@@ -28,6 +28,7 @@ INNOVATION.md            创新点与证据（结构化中间表示 / 回读自�
 GITHUB_URL.txt           作品公开链接（第一行），提交前替换为真实链接
 symbols/symbols.json     示意图符号语法（关系类型/方向/色板/字号）
 assets/styles.json       数据图表样式预设（journal/single_column/double_column/minimal）
+run.py                   单命令入口：prepare / build / lookup 三个子命令串起确定性链路
 scripts/
   parse_sources.py       材料 → 逐字文本索引（含定位/sha256）
   parse_tables.py        材料中的表格 → 干净 CSV + 单元格 provenance（PDF/Excel/文本）
@@ -40,9 +41,11 @@ scripts/
   fig_common.py          数据图表共享库（字体/样式/色板/id/路径解析）
   chart_check.py         数据图表画前校验（chart_spec.json）
   make_chart.py          chart_spec.json → SVG+PDF+PNG+chart_provenance.json（双向索引
-                         cell_to_marks/mark_to_cells + SVG data-* 溯源属性）
+                         cell_to_marks/mark_to_cells + SVG data-* 溯源属性 + 自包含
+                         可重跑包 plot_chart.py/fig_common.py/chart_spec.json/数据）
   verify_chart.py        数据图表回读核对（图元双射/图例/单位/误差/显著性/乱码/导出/
-                         柱高几何 read-back/PNG·PDF 尺寸纵横比/双向索引一致性）
+                         柱高+误差棒 stem 几何 read-back/PNG·PDF 尺寸纵横比/双向索引
+                         一致性/design audit/确定性重渲染）
   audit_source.py        读回真实源文件，逐格核对 sha256 与图元列/行/raw/value
   update_chart.py        数据图表 source-preserving 单格编辑 + revision 局部性证明
   legend_check.py        数据表分类 ↔ 图例项逐项 diff
@@ -61,11 +64,13 @@ examples/                最小调用示例（source-value-chart / wnt-canonical
 
 ### 数据图表（B 链）
 
-1. `chart_check.py chart_spec.json` → 2. `make_chart.py chart_spec.json -o /app/output
+快捷：`run.py prepare …` + `run.py build --chart …` 一条命令串起下面 1–4 步。
+手动：1. `chart_check.py chart_spec.json` → 2. `make_chart.py chart_spec.json -o /app/output
    --report chart_provenance.json` → 3. `verify_chart.py --spec … --provenance … --svg …`
    → 4. `audit_source.py --spec … --provenance …`（读回源文件逐格核对）→ 5. 读 PNG 用
    眼睛核对六类检查点（`references/chart-checklist.md`）。单格改数走 `update_chart.py`
-   （source-preserving）。数据在 PDF/文本表格里先 `parse_tables.py` 提取成 CSV。
+   （source-preserving + 字面格式拒绝）。数据在 PDF/文本表格里先 `parse_tables.py` 提取
+   成 CSV。
 
 ### 示意图（A 链）
 

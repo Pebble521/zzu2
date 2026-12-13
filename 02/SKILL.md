@@ -87,6 +87,12 @@ python /skills/weekly-skill/scripts/chart_check.py /app/work/chart_spec.json
 error = 拒画必须修（缺 y 列、数据文件不存在、significance 缺 x、multi 缺 panels 等）；
 warn = 合法状态如实带出（缺误差列、缺 n、缺单位、缺标题）。
 
+> 快捷入口：`run.py` 一键串起确定性链路，Agent 每个案例只跑两条命令——
+> `run.py prepare --input /input --case /input/case.json --work /app/work --out /app/output`
+> 然后 `run.py build --chart /app/work/chart_spec.json --case /input/case.json --work
+> /app/work --out /app/output`（内部依次 chart_check→make_chart→verify_chart→
+> audit_source→check_result，逐个报退出码）。逐条手动调用时仍走下方 B5–B7。
+
 ### B5 渲染（SVG + PDF + PNG + provenance）
 
 ```bash
@@ -96,7 +102,10 @@ python /skills/weekly-skill/scripts/make_chart.py /app/work/chart_spec.json \
 
 产出 `figure.svg`（`<text>` 可编辑 + 每个图元 gid + `data-value/data-raw/data-mapping-ids`
 等溯源属性）、`figure.pdf`（嵌入字体）、`figure_<dpi>dpi.png`、`chart_provenance.json`
-（源列/行/值 + raw + sha256 + `cell_to_marks`/`mark_to_cells` 双向索引 + 输出件哈希）。
+（源列/行/值 + raw + sha256 + `cell_to_marks`/`mark_to_cells` 双向索引 + 输出件哈希），
+并同时写入**自包含可重跑包**：`plot_chart.py` + `fig_common.py` + `chart_spec.json` +
+冻结数据文件，评审人脱离 skill 目录、只凭 `/app/output` 即可 `python plot_chart.py
+chart_spec.json` 独立重跑得到字节一致的 SVG（`provenance.reproduce` 记录该命令）。
 gid 保留中文（Unicode 合法 XML id），保证不同中文系列/类别不会撞成同一 id。
 
 ### B6 回读核对 + 导出
@@ -108,13 +117,15 @@ python /skills/weekly-skill/scripts/verify_chart.py \
   --svg /app/output/figure.svg --out /app/work/verify_chart.json
 ```
 
-检查项（fail=0 才算通过）：图元↔SVG gid 双射（含篡改检测）、图例↔系列双射、轴/单位
-存在、数值有限无静默丢失、误差棒语义、显著性引用有效、SVG 文本无替换字符/方框、
-SVG/PDF/PNG 齐全且 PDF 嵌入字体、`cell_to_marks`/`mark_to_cells` 可重建一致、SVG
-`data-value` 与 provenance 一致、**柱高与数值成线性（geometry read-back，读 SVG 原始
-几何而非轻信 metadata）**、PNG 尺寸=画布×dpi、PDF MediaBox 纵横比=SVG 画布、
-**文字溢出画布/文字相互遮挡/字号低于下限（design audit）**、**同输入重渲染字节一致
-（确定性重渲染）**。
+检查项（fail=0 才算通过）：图元↔SVG gid 双射（含篡改检测）、图例↔系列双射、图例
+色块↔系列色板一致（读 SVG 真实 fill/stroke）、轴/单位存在、数值有限无静默丢失、误差棒
+语义、显著性引用有效、SVG 文本无替换字符/方框、SVG/PDF/PNG 齐全且 PDF 嵌入字体、
+`cell_to_marks`/`mark_to_cells` 可重建一致、SVG `data-value` 与 provenance 一致、
+**柱高与数值成线性、误差棒 stem 长度与 err 和成线性、散点/折线 marker 中心 y 与数值成
+线性（geometry read-back，读 SVG 原始几何而非轻信 metadata）**、PNG 尺寸=画布×dpi、
+PDF MediaBox 纵横比=SVG 画布、**文字溢出画布/文字相互遮挡/字号低于下限（design
+audit）**、**同输入重渲染字节一致（确定性重渲染）**。
+反向查询用 `run.py lookup --provenance ... (--mark GID | --cell KEY | --row ROW_ID)`。
 需要更细图例 diff 时用 `legend_check.py`。
 导出件由 make_chart 已产出；需要更多格式用 `export_svg.py`（cairosvg→matplotlib→PIL
 降级链，每失败都记入报告）。
@@ -258,8 +269,9 @@ python /skills/weekly-skill/scripts/update_chart.py \
   --out-dir /app/work --name figure --out /app/output/revision_check.json
 ```
 
-  原源文件字节不被就地修改；编辑后的数据写成副本并重指向。改完对 `.edited` 产物再跑
-  `verify_chart.py` 与 `audit_source.py`，确认 fail=0。
+  原源文件字节不被就地修改；编辑后的数据写成副本并重指向。脚本会**机械重读编辑后的
+  源格并拒绝字面格式不符**（raw 连十进制/科学计数法写法都不同就 fail，防伪造值滑入）。
+  改完对 `.edited` 产物再跑 `verify_chart.py` 与 `audit_source.py`，确认 fail=0。
 
 ## 失败处置速查（评分点「异常处理」逐项对应）
 

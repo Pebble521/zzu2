@@ -134,6 +134,31 @@ def main(argv=None):
         print(f"error: edit failed: {exc}", file=sys.stderr)
         return 1
 
+    # literal rejection: mechanically reread the edited cell and reject a value
+    # whose raw literal differs from the requested raw (even in decimal/scientific
+    # formatting), so a spoofed or silently reformatted value cannot slip through.
+    try:
+        if edited_path:
+            raw_text = Path(edited_path).read_text(encoding="utf-8-sig", errors="replace")
+            delim = spec.get("data", {}).get("delimiter") or ","
+            reader = csv.DictReader(io.StringIO(raw_text), delimiter=delim)
+            edited_rows = [dict(r) for r in reader]
+            ri = target["row_index"]
+            col = target["source_column"]
+            reread_raw = edited_rows[ri].get(col) if ri < len(edited_rows) else None
+        else:
+            inline = spec.get("data", {}).get("inline")
+            reread_raw = inline[target["row_index"]].get(target["source_column"]) \
+                if isinstance(inline, list) and target["row_index"] < len(inline) else None
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: cannot reread edited cell: {exc}", file=sys.stderr)
+        return 1
+    requested = cell.get("value")
+    if reread_raw != requested:
+        print(f"error: literal mismatch after edit: reread {reread_raw!r} != requested "
+              f"{requested!r} (raw literal must be preserved exactly)", file=sys.stderr)
+        return 1
+
     new_spec_path = out_dir / "chart_spec.edited.json"
     new_spec_path.write_text(json.dumps(edited_spec, ensure_ascii=False, indent=2), encoding="utf-8")
 

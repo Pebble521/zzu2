@@ -29,17 +29,24 @@
 - `verify_svg.py`：实体/关系覆盖 + 篡改检测、marker 语义（杠=抑制、三角=激活/流向）、
   **箭头尖端几何上必须落在语义目标一侧**（用矩形边框距离，而非中心距离，避免宽窄框
   相邻时误判）、containment 真包住成员、text_fit、legend 覆盖。
-- `verify_chart.py`：图元↔gid 双射、图例↔系列双射、轴/单位、数值有限无静默丢失、
-  误差语义、显著性引用有效、无替换字符/方框、SVG/PDF/PNG 齐全且 PDF 嵌入字体，
-  **柱高与数值成线性（geometry read-back，读 SVG 原始几何而非轻信 metadata）**、
-  PNG 尺寸=画布×dpi、PDF MediaBox 纵横比=SVG 画布、`cell_to_marks`/`mark_to_cells`
-  可重建一致、SVG `data-value` 与 provenance 一致，**文字溢出画布/文字相互遮挡/字号
-  低于下限/低对比度（design audit）**，**同输入重渲染字节一致（确定性重渲染，含固定
-  hashsalt + 剥离 metadata 时间戳）**。
+- `verify_chart.py`：图元↔gid 双射、图例↔系列双射、图例色块↔系列色板一致（读 SVG
+  真实 fill/stroke）、轴/单位、数值有限无静默丢失、误差语义、显著性引用有效、无替换
+  字符/方框、SVG/PDF/PNG 齐全且 PDF 嵌入字体，**柱高与数值成线性、误差棒 stem 长度
+  与 err 和成线性、散点/折线 marker 中心 y 与数值成线性（geometry read-back，读 SVG
+  原始几何而非轻信 metadata）**、PNG 尺寸=画布×dpi、PDF MediaBox 纵横比=SVG 画布、
+  `cell_to_marks`/`mark_to_cells` 可重建一致、SVG `data-value` 与 provenance 一致，
+  **文字溢出画布/文字相互遮挡/字号低于下限/低对比度（design audit）**，**同输入重渲染
+  字节一致（确定性重渲染，含固定 hashsalt + 剥离 metadata 时间戳）**。
+- `run.py`：单命令入口（prepare/build/lookup），把确定性链路串成两条命令，并支持
+  `--mark/--cell/--row` 三种反向查询（从图元回到源单元格、从源单元格定位图元）。
+- `make_chart.py` 每次渲染同时写出**自包含可重跑包**（`plot_chart.py` + `fig_common.py`
+  + 冻结 `chart_spec.json` + 冻结数据文件），评审人只凭 `/app/output` 就能独立重跑
+  得到字节一致 SVG——这是「结果可核验性 / 增益可验证性」的直接证据。
 - `audit_source.py`：读回真实源文件，逐格核对源 sha256 与每个数据图元的列/行/
   raw/value，关闭「源→单元格→图元」闭环。
 - `update_chart.py`：source-preserving 单格编辑——改一格源数据重渲染，产出
-  `revision_check.json` 证明只有该格挂接的图元动了、其余逐值不变。
+  `revision_check.json` 证明只有该格挂接的图元动了、其余逐值不变；编辑后**机械重读
+  源格并拒绝字面格式不符**（raw 连十进制/科学计数法写法都不同就 fail）。
 - `band` 图型（置信/包络区间）+ `data.where` 按列精确值筛行，覆盖时间序列/范围带
   类案例，行定位仍指回原始源表行。
 

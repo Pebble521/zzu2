@@ -27,6 +27,9 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fig_common import DEFAULT_PALETTE, sanitize_gid  # noqa: E402
+
 SVG_NS = "{http://www.w3.org/2000/svg}"
 
 
@@ -84,6 +87,44 @@ def _svg_id_geometry(svg_path):
     return out
 
 
+def _svg_id_centers(svg_path):
+    """Map every element id -> (cx, cy) centre for marker-like elements.
+
+    A scatter/line marker is rendered as ``<use x=... y=...>`` (position in x/y)
+    referencing a shared ``<defs><path>``, so its bbox is not the data position.
+    This prefers a direct or descendant ``<use x y>`` / ``<circle cx cy>`` centre
+    and falls back to a path bbox centre."""
+    tree = ET.parse(svg_path)
+    out = {}
+    for el in tree.getroot().iter():
+        i = el.get("id")
+        if not i:
+            continue
+        if el.get("x") is not None and el.get("y") is not None:
+            out[i] = (float(el.get("x")), float(el.get("y")))
+            continue
+        if el.get("cx") is not None and el.get("cy") is not None:
+            out[i] = (float(el.get("cx")), float(el.get("cy")))
+            continue
+        found = None
+        for node in el.iter():
+            if node is el:
+                continue
+            if node.get("x") is not None and node.get("y") is not None:
+                found = (float(node.get("x")), float(node.get("y")))
+                break
+            if node.get("cx") is not None and node.get("cy") is not None:
+                found = (float(node.get("cx")), float(node.get("cy")))
+                break
+        if found is not None:
+            out[i] = found
+            continue
+        bbox = _element_bbox(el)
+        if bbox:
+            out[i] = ((bbox[0] + bbox[1]) / 2.0, (bbox[2] + bbox[3]) / 2.0)
+    return out
+
+
 def _mediabox_points(pdf_bytes):
     """Return (x0,y0,x1,y1) floats from a /MediaBox, or None if unreadable."""
     m = re.search(rb"/MediaBox\s*\[\s*([-\d.\s]+)\]", pdf_bytes)
@@ -108,6 +149,49 @@ def _svg_attr_value(svg_path, gid, attr):
             if v is not None:
                 return v
     return None
+
+
+def _style_num(style, name):
+    m = re.search(name + r"\s*:\s*([-+]?\d*\.?\d+)", style or "")
+    return float(m.group(1)) if m else None
+
+
+def _svg_gid_color(svg_path, gid):
+    """Extract the semantic fill/stroke colour of the element(s) with gid.
+
+    matplotlib wraps a legend Patch/Line2D in a ``<g id=...>``; the colour can
+    live on a descendant ``<path>`` or a ``<use>`` marker. Marker *face* colour
+    (fill) is the semantic colour, so fills are preferred over strokes, and
+    colours whose opacity is explicitly 0 (invisible) are skipped."""
+    try:
+        tree = ET.parse(svg_path)
+    except Exception:  # noqa: BLE001
+        return None
+    fills, strokes = [], []
+    for el in tree.getroot().iter():
+        i = el.get("id")
+        if not i or not (i == gid or i.startswith(gid + "_")):
+            continue
+        for node in el.iter():
+            st = node.get("style") or ""
+            fa = _style_num(st, "fill-opacity")
+            sa = _style_num(st, "stroke-opacity")
+            for attr, bucket, alpha in (("fill", fills, fa), ("stroke", strokes, sa)):
+                v = node.get(attr)
+                if v and v.lower() not in ("none", "transparent", "currentcolor"):
+                    op = node.get(attr + "-opacity")
+                    if op is None or float(op) > 0:
+                        if alpha is None or alpha > 0:
+                            bucket.append(v.lower())
+            for m in re.finditer(r"(fill|stroke)\s*:\s*(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)", st):
+                prop, c = m.group(1), m.group(2).lower()
+                if c in ("none", "transparent", "currentcolor"):
+                    continue
+                alpha = fa if prop == "fill" else sa
+                if alpha is not None and alpha <= 0:
+                    continue
+                (fills if prop == "fill" else strokes).append(c)
+    return (fills or strokes or [None])[0]
 
 
 # ---------------------------------------------------------------------------
@@ -316,6 +400,31 @@ def main(argv=None):
             else:
                 add("legend_bijection", "warn", f"legend may be missing series {s!r}")
 
+    # 2b. legend handle colours must match the series palette (read actual SVG
+    # fill/stroke of each legend handle, not the provenance metadata)
+    try:
+        spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        spec = {}
+    palette = spec.get("palette") or DEFAULT_PALETTE
+    if series and len(series) > 1:
+        bad = []
+        checked = 0
+        for i, s in enumerate(series):
+            expected = str(palette[i % len(palette)]).lower()
+            got = _svg_gid_color(args.svg, "legend_" + sanitize_gid(str(s)))
+            if got is None:
+                continue  # handle colour unreadable; text bijection above covers presence
+            checked += 1
+            if got != expected:
+                bad.append(f"{s!r}:{got}≠{expected}")
+        if bad:
+            add("legend_color", "fail", f"legend colours differ from series palette: {bad[:3]}")
+        elif checked:
+            add("legend_color", "pass", f"{checked} legend handles match series palette")
+        else:
+            add("legend_color", "warn", "legend handle colours unreadable")
+
     # 3. axis labels / units presence
     axes = prov.get("axes") or {}
     if axes is not None:
@@ -447,21 +556,28 @@ def main(argv=None):
     else:
         add("svg_data_attrs", "pass", f"{data_checked} SVG data-value attributes match provenance")
 
-    # 11. geometry read-back: bar heights must be proportional to values
+    # 11. geometry read-back: bar heights must be proportional to values, and
+    # error-bar stem heights proportional to (err_lo + err_hi) with the same scale
     geo = _svg_id_geometry(args.svg)
     bars = []
+    errs = []
     for g in glyphs:
-        if g.get("kind") != "bar" or not isinstance(g.get("value"), (int, float)):
+        if not isinstance(g.get("value"), (int, float)):
             continue
-        bbox = geo.get(g["gid"])
-        if bbox is None:
-            continue
-        top = bbox[2]  # min_y = bar top in SVG coords (y grows downward)
-        bars.append((float(g["value"]), top, g["gid"]))
+        if g.get("kind") == "bar":
+            bbox = geo.get(g["gid"])
+            if bbox is not None:
+                top = bbox[2]  # min_y = bar top in SVG coords (y grows downward)
+                bars.append((float(g["value"]), top, g["gid"]))
+        if g.get("err_lo") is not None and g.get("err_hi") is not None:
+            stem = geo.get(g["gid"] + "_err")
+            if stem is not None:
+                height = stem[3] - stem[2]  # max_y - min_y = |err_lo+err_hi| in SVG units
+                errs.append((float(g["err_lo"]) + float(g["err_hi"]), height, g["gid"]))
     geo_ok = True
     geo_msg = []
+    # bars: slope dy/dv must be constant (negative)
     if len(bars) >= 2 and len({b[0] for b in bars}) >= 2:
-        # for any pair, slope = dy/dv must be constant (negative)
         slopes = []
         for i in range(len(bars) - 1):
             for j in range(i + 1, len(bars)):
@@ -477,8 +593,51 @@ def main(argv=None):
                 geo_msg.append(f"bar heights not proportional to values (rel_dev={rel:.3f})")
             else:
                 geo_msg.append(f"{len(bars)} bars: height/value linear (rel_dev={rel:.4f})")
+    # error bars: stem height proportional to err_lo+err_hi, same scale as bars
+    if len(errs) >= 2 and len({e[0] for e in errs}) >= 2:
+        slopes = []
+        for i in range(len(errs) - 1):
+            for j in range(i + 1, len(errs)):
+                de = errs[j][0] - errs[i][0]
+                if abs(de) < 1e-9:
+                    continue
+                slopes.append((errs[j][1] - errs[i][1]) / de)
+        if slopes:
+            ref = slopes[0]
+            rel = max(abs(s - ref) for s in slopes) / (abs(ref) + 1e-9)
+            if rel > 0.03:
+                geo_ok = False
+                geo_msg.append(f"error-bar stems not proportional to err sum (rel_dev={rel:.3f})")
+            else:
+                geo_msg.append(f"{len(errs)} error bars: stem/err linear (rel_dev={rel:.4f})")
+    # points (scatter/line markers): marker y-centre must be proportional to value
+    centers = _svg_id_centers(args.svg)
+    pts = []
+    for g in glyphs:
+        if g.get("kind") not in ("point", "scatter") or not isinstance(g.get("value"), (int, float)):
+            continue
+        c = centers.get(g["gid"])
+        if c is not None:
+            pts.append((float(g["value"]), c[1], g["gid"]))  # c[1] = centre y
+    if len(pts) >= 2 and len({p[0] for p in pts}) >= 2:
+        slopes = []
+        for i in range(len(pts) - 1):
+            for j in range(i + 1, len(pts)):
+                dv = pts[j][0] - pts[i][0]
+                if abs(dv) < 1e-9:
+                    continue
+                slopes.append((pts[j][1] - pts[i][1]) / dv)
+        if slopes:
+            ref = slopes[0]
+            rel = max(abs(s - ref) for s in slopes) / (abs(ref) + 1e-9)
+            if rel > 0.03:
+                geo_ok = False
+                geo_msg.append(f"point y-positions not proportional to values (rel_dev={rel:.3f})")
+            else:
+                geo_msg.append(f"{len(pts)} points: y/value linear (rel_dev={rel:.4f})")
     if geo_ok:
-        add("geometry_readback", "pass", "; ".join(geo_msg) or f"{len(bars)} bar(s) geometry checked")
+        add("geometry_readback", "pass", "; ".join(geo_msg)
+            or f"{len(bars)} bar(s), {len(errs)} error bar(s), {len(pts)} point(s) geometry checked")
     else:
         add("geometry_readback", "fail", "; ".join(geo_msg))
 
@@ -568,14 +727,26 @@ def main(argv=None):
     else:
         add("design_contrast", "pass", "text contrast >= 4.5:1 vs white")
 
-    # 15. deterministic rerender: same spec -> byte-identical SVG
+    # 15. deterministic rerender: same frozen inputs -> byte-identical SVG.
+    # Prefer the self-contained bundle (plot_chart.py + chart_spec.json next to the
+    # SVG) so this also proves the delivered bundle reruns independently; fall back
+    # to the skill's make_chart.py when no bundle was produced.
     try:
         stem = Path(args.svg).stem
+        svg_dir = Path(args.svg).resolve().parent
         tmp = Path(tempfile.mkdtemp(prefix="verify_rerender_"))
-        skill_root = Path(__file__).resolve().parent.parent
-        cmd = [sys.executable, str(skill_root / "scripts" / "make_chart.py"),
-               args.spec, "-o", str(tmp), "--name", stem,
-               "--report", str(tmp / "prov.json")]
+        bundle_script = svg_dir / "plot_chart.py"
+        bundle_spec = svg_dir / "chart_spec.json"
+        if bundle_script.exists() and bundle_spec.exists():
+            cmd = [sys.executable, str(bundle_script), str(bundle_spec),
+                   "-o", str(tmp), "--name", stem, "--report", str(tmp / "prov.json")]
+            used_bundle = True
+        else:
+            skill_root = Path(__file__).resolve().parent.parent
+            cmd = [sys.executable, str(skill_root / "scripts" / "make_chart.py"),
+                   args.spec, "-o", str(tmp), "--name", stem,
+                   "--report", str(tmp / "prov.json")]
+            used_bundle = False
         rr = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
         new_svg = tmp / f"{stem}.svg"
         if rr.returncode != 0 or not new_svg.exists():
@@ -583,10 +754,13 @@ def main(argv=None):
         else:
             h1 = hashlib.sha256(Path(args.svg).read_bytes()).hexdigest()
             h2 = hashlib.sha256(new_svg.read_bytes()).hexdigest()
+            src = "self-contained bundle" if used_bundle else "skill script"
             if h1 == h2:
-                add("deterministic_rerender", "pass", "SVG byte-identical on fresh rerender")
+                add("deterministic_rerender", "pass",
+                    f"SVG byte-identical on fresh rerender ({src})")
             else:
-                add("deterministic_rerender", "fail", "SVG differs from a fresh rerender")
+                add("deterministic_rerender", "fail",
+                    f"SVG differs from a fresh rerender ({src})")
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
     except Exception as exc:  # noqa: BLE001

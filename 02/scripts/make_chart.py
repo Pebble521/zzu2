@@ -14,6 +14,7 @@ Supported chart_type: bar, line, scatter, box, heatmap, multi.
 Exit codes: 0 ok, 1 data/spec error (refuse to draw), 2 usage error.
 """
 import argparse
+import copy
 import json
 import math
 import sys
@@ -451,6 +452,9 @@ def _render_line(ax, records, spec, style, panel, glyphs):
                     color=color, linestyle="none", zorder=4, gid=pgid)
             glyphs.append({"gid": pgid, "kind": "point", "series": s, "x": r["x"],
                            "value": r["y"], "raw": r.get("raw"),
+                           "err": r.get("err"), "err_lo": r.get("err_lo"),
+                           "err_hi": r.get("err_hi"), "err_raw": r.get("err_raw"),
+                           "n": r.get("n"),
                            "source_column": r.get("source_column"),
                            "row_index": r.get("row_index"), "row_id": r.get("row_id"),
                            "source_label": r.get("source_label"),
@@ -482,6 +486,9 @@ def _render_scatter(ax, records, spec, style, panel, glyphs):
                 color=color, linestyle="none", zorder=3, gid=gid)
         glyphs.append({"gid": gid, "kind": "scatter", "series": s, "x": r["x"],
                        "value": r["y"], "raw": r.get("raw"),
+                       "err": r.get("err"), "err_lo": r.get("err_lo"),
+                       "err_hi": r.get("err_hi"), "err_raw": r.get("err_raw"),
+                       "n": r.get("n"),
                        "source_column": r.get("source_column"),
                        "row_index": r.get("row_index"), "row_id": r.get("row_id"),
                        "source_label": r.get("source_label"),
@@ -566,44 +573,60 @@ def _render_box(ax, records, spec, style, panel, glyphs):
         palette = spec["palette"]
     series_idx = {s: i for i, s in enumerate(series)}
     x_levels = ordered_levels(records, "x")
-    # group by (series, x) for box; without series column, group by x
+    n_series = len(series) if len(series) > 1 else 1
+    # group by (series, x) for box; without series column, group by x. Keep the
+    # full record so each overlaid point still carries its source row mapping.
     groups = {}
     for r in records:
         key = (r["series"], r["x"]) if len(series) > 1 else (None, r["x"])
-        groups.setdefault(key, []).append(r["y"])
-    ymax = max((max(v) if v else 0 for v in groups.values()), default=1.0)
-    positions = []
-    labels = []
-    idx = 0
-    for (s, x), vals in groups.items():
-        color = palette[series_idx.get(s, 0) % len(palette)] if s is not None else palette[0]
-        gid = sanitize_gid(f"{panel}_box_{s}_{x}")
-        bp = ax.boxplot([vals], positions=[idx], widths=0.6, patch_artist=True,
-                        showfliers=False, zorder=3,
-                        medianprops=dict(color="#1f2937", linewidth=1.2))
-        box = bp["boxes"][0]
-        box.set_facecolor(color)
-        box.set_edgecolor("#1f2937")
-        box.set_gid(gid)
-        # overlay jittered points for per-point provenance
-        jitter = 0
-        for v in vals:
-            pgid = sanitize_gid(f"{panel}_boxpt_{s}_{x}_{jitter}")
-            jx = idx + (np.random.default_rng(jitter).uniform(-0.12, 0.12))
-            ax.plot([jx], [v], marker="o", markersize=2.5, color="#1f2937",
-                    alpha=0.7, linestyle="none", zorder=4, gid=pgid)
-            glyphs.append({"gid": pgid, "kind": "box_point", "series": s, "x": x,
-                           "value": v, "source_column": None,
+        groups.setdefault(key, []).append(r)
+    ymax = max((r["y"] for r in records), default=1.0)
+    # grouped layout: each x is a group of n_series adjacent boxes, with a gap
+    # between groups; x tick sits at the group centre (single-line label).
+    def _pos(s, x):
+        xi = x_levels.index(x) if x in x_levels else 0
+        si = series_idx.get(s, 0) if s is not None else 0
+        return xi * (n_series + 1) + si
+
+    tick_pos = [xi * (n_series + 1) + (n_series - 1) / 2.0
+                for xi in range(len(x_levels))]
+    for xi, x in enumerate(x_levels):
+        for si in range(n_series):
+            s = series[si] if len(series) > 1 else None
+            recs = groups.get((s, x), [])
+            if not recs:
+                continue
+            vals = [rec["y"] for rec in recs]
+            color = palette[series_idx.get(s, 0) % len(palette)] if s is not None else palette[0]
+            gid = sanitize_gid(f"{panel}_box_{s}_{x}")
+            pos = _pos(s, x)
+            bp = ax.boxplot([vals], positions=[pos], widths=0.6, patch_artist=True,
+                            showfliers=False, zorder=3,
+                            medianprops=dict(color="#1f2937", linewidth=1.2))
+            box = bp["boxes"][0]
+            box.set_facecolor(color)
+            box.set_edgecolor("#1f2937")
+            box.set_gid(gid)
+            # overlay jittered points for per-point provenance
+            jitter = 0
+            for rec in recs:
+                pgid = sanitize_gid(f"{panel}_boxpt_{s}_{x}_{jitter}")
+                jx = pos + (np.random.default_rng(jitter).uniform(-0.12, 0.12))
+                ax.plot([jx], [rec["y"]], marker="o", markersize=2.5, color="#1f2937",
+                        alpha=0.7, linestyle="none", zorder=4, gid=pgid)
+                glyphs.append({"gid": pgid, "kind": "box_point", "series": s, "x": x,
+                               "value": rec["y"], "raw": rec.get("raw"),
+                               "source_column": rec.get("source_column"),
+                               "row_index": rec.get("row_index"), "row_id": rec.get("row_id"),
+                               "source_label": rec.get("source_label"),
+                               "source_path": rec.get("source_path"),
+                               "source_sha256": rec.get("source_sha256")})
+                jitter += 1
+            glyphs.append({"gid": gid, "kind": "box", "series": s, "x": x,
+                           "value": vals, "source_column": None,
                            "row_index": None, "row_id": None})
-            jitter += 1
-        glyphs.append({"gid": gid, "kind": "box", "series": s, "x": x,
-                       "value": vals, "source_column": None,
-                       "row_index": None, "row_id": None})
-        positions.append(idx)
-        labels.append(x if s is None else f"{x}\n{s}")
-        idx += 1
-    ax.set_xticks(positions)
-    ax.set_xticklabels(labels, fontsize=style.get("tick_label_size", 8))
+    ax.set_xticks(tick_pos)
+    ax.set_xticklabels(x_levels, fontsize=style.get("tick_label_size", 8))
     return {"x_levels": x_levels, "series": series, "ymax": ymax}
 
 
@@ -618,7 +641,6 @@ def _render_heatmap(ax, data, spec, style, panel, glyphs):
     cmap = spec.get("colormap", "RdBu_r")
     im = ax.imshow(arr, cmap=cmap, aspect="auto", vmin=vmin, vmax=vmax,
                    interpolation="nearest")
-    im.set_gid(f"{panel}_heatmap")
     ax.set_xticks(np.arange(len(col_labels)))
     ax.set_xticklabels(col_labels)
     ax.set_yticks(np.arange(len(row_labels)))
@@ -843,6 +865,45 @@ def _inject_data_attrs(svg_path, provenance):
     return n
 
 
+def _write_reproducible_bundle(spec, outdir):
+    """Copy a self-contained reproducible bundle into outdir so the chart can be
+    rerun from /app/output alone (no skill dir, no /input). Returns the rerun
+    command string, or None if the bundle could not be built (non-fatal)."""
+    import shutil
+    here = Path(__file__).resolve().parent
+    try:
+        shutil.copy2(here / "make_chart.py", outdir / "plot_chart.py")
+        shutil.copy2(here / "fig_common.py", outdir / "fig_common.py")
+        bundle_spec = copy.deepcopy(spec)
+
+        def repoint_data(ds):
+            if not isinstance(ds, dict) or "inline" in ds:
+                return
+            p = ds.get("path")
+            if not p:
+                return
+            src = Path(p)
+            if not src.exists():
+                return
+            dst = outdir / src.name
+            if src.resolve() != dst.resolve():
+                shutil.copy2(src, dst)
+            ds["path"] = src.name  # relative to the bundled spec's directory
+
+        if spec.get("chart_type") == "multi":
+            for panel in spec.get("panels") or []:
+                if isinstance(panel, dict):
+                    repoint_data(panel.get("data") or {})
+        else:
+            repoint_data(spec.get("data") or {})
+        (outdir / "chart_spec.json").write_text(
+            json.dumps(bundle_spec, ensure_ascii=False, indent=2), encoding="utf-8")
+        return ("python plot_chart.py chart_spec.json -o . --name figure "
+                "--report chart_provenance.json")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", help="chart_spec.json")
@@ -904,6 +965,10 @@ def main(argv=None):
     provenance["output_hashes"] = {
         "svg": sha256(svg_path), "pdf": sha256(pdf_path), "png": sha256(png_path),
     }
+    rerun_cmd = _write_reproducible_bundle(spec, outdir)
+    if rerun_cmd:
+        provenance["reproduce"] = rerun_cmd
+        provenance["reproducible_bundle"] = ["plot_chart.py", "fig_common.py", "chart_spec.json"]
     Path(args.report).write_text(json.dumps(provenance, ensure_ascii=False, indent=2),
                                  encoding="utf-8")
     print(f"rendered chart_type={spec.get('chart_type', 'bar')}")

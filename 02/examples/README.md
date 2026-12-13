@@ -9,8 +9,8 @@
 见 `source-value-chart/README.md`。一次从 `data.csv` 到可编辑 SVG + 300dpi PNG +
 矢量 PDF 的完整调用（柱状图 + 误差棒 + 显著性 + 样本量 + 中文标签）。
 
-`chart-case/band_spec.json` 演示 `band` 图型（置信/包络区间，`y_low`/`y_high`）+ 
-`data.where` 按列精确值筛行的最小调用。
+`band` 图型（置信/包络区间，`y_low`/`y_high`）与 `data.where` 按列精确值筛行
+见 `references/chart-schema.md` §2。
 
 ## 2. 示意图（schematic）
 
