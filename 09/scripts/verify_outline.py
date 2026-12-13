@@ -127,6 +127,112 @@ def _bullet_text(b):
     return ""
 
 
+VALID_TOPICS = {"mechanism", "data", "control", "limitation", "method", "general"}
+
+BANNED_TITLES = {
+    "methods", "method", "results", "result", "background", "conclusion",
+    "discussion", "introduction", "references", "approach",
+    "方法", "结果", "结论", "背景", "讨论", "引言", "参考文献",
+    "研究问题", "研究背景", "研究方法", "研究结果", "研究结论", "局限",
+    "结论与局限", "局限与展望",
+}
+
+
+def check_meta(outline, warns):
+    """Listener adaptation: audience + goal + prior knowledge must be explicit,
+    so the '背景比例/术语范围/证据深度' decisions are traceable."""
+    deck = outline.get("deck") or {}
+    if not _norm(deck.get("audience")):
+        warns.append("deck.audience is empty (listener adaptation)")
+    if not _norm(outline.get("goal")):
+        warns.append("goal is empty (report objective)")
+    if not _norm(outline.get("audience_prior")):
+        warns.append("audience_prior is empty (prior knowledge)")
+
+
+def check_qna(outline, corpus, problems, warns):
+    """Q&A prep: >= 3 follow-up questions across >= 3 topics, each with an
+    answer and verbatim evidence. A cited quote that does not occur in the
+    material fails; a thin Q&A pack only warns (legal but weaker)."""
+    questions = []
+    for s in outline.get("pages", []) or []:
+        for q in s.get("qa", []) or []:
+            questions.append(q)
+    if len(questions) < 3:
+        warns.append("qa has %d questions, recommend >= 3 "
+                     "(mechanism/data/control/limitation/method/general)" % len(questions))
+    topics = set()
+    for qi, q in enumerate(questions, 1):
+        qid = "qa.%d" % qi
+        if not _norm(q.get("q")):
+            warns.append("%s: question empty" % qid)
+        if not _norm(q.get("a")):
+            warns.append("%s: answer empty" % qid)
+        t = q.get("topic", "")
+        if t:
+            if t not in VALID_TOPICS:
+                warns.append("%s: invalid topic %r" % (qid, t))
+            else:
+                topics.add(t)
+        ev = q.get("evidence") or {}
+        if not _norm(ev.get("quote")):
+            warns.append("%s: evidence quote missing" % qid)
+        elif corpus.get("fulltext") and not quote_found(ev["quote"], corpus):
+            problems.append("%s: evidence quote not found in material: %r"
+                            % (qid, ev["quote"][:60]))
+        if not _norm(ev.get("locator")):
+            warns.append("%s: evidence locator missing" % qid)
+    if topics and len(topics) < 3:
+        warns.append("qa covers %d topics, recommend >= 3" % len(topics))
+
+
+def check_timing(outline, warns):
+    """Time budget: per-slide time_seconds and their total must agree with the
+    usable narration budget (minutes*60 - 60s Q&A buffer). Deviation warns only."""
+    deck = outline.get("deck") or {}
+    minutes = deck.get("duration_minutes")
+    if not minutes:
+        return
+    try:
+        usable = int(minutes) * 60 - 60
+    except (TypeError, ValueError):
+        return
+    pages = outline.get("pages", []) or []
+    if usable <= 0 or not pages:
+        return
+    per_slide = usable / len(pages)
+    total = 0.0
+    for i, s in enumerate(pages, 1):
+        ts = s.get("time_seconds")
+        if ts is None:
+            continue
+        try:
+            ts = float(ts)
+        except (TypeError, ValueError):
+            warns.append("page %d: time_seconds invalid %r" % (i, ts))
+            continue
+        total += ts
+        if ts > 0 and (ts < per_slide * 0.4 or ts > per_slide * 2.5):
+            warns.append("page %d: time_seconds %.0fs far from %.0fs/slide average"
+                         % (i, ts, per_slide))
+    if total > 0 and abs(total - usable) > 0.15 * usable:
+        warns.append("total time_seconds %.0fs differs from usable budget %ds by >15%%"
+                     % (total, usable))
+
+
+def check_action_titles(pages, warns):
+    """A bare section word as a slide title is a missed claim; ask for a full
+    sentence. This is a quality signal, not a hard failure."""
+    for i, s in enumerate(pages, 1):
+        title = _norm(s.get("title", ""))
+        if not title:
+            continue
+        low = title.lower()
+        if low in BANNED_TITLES or title in BANNED_TITLES:
+            warns.append("page %d: title %r is a bare section word — make it a "
+                         "full-sentence claim" % (i, title))
+
+
 def check_outline(outline, corpus, limit=None):
     problems, warns = [], []
     narrative = outline.get("narrative", {}) or {}
@@ -193,6 +299,12 @@ def check_outline(outline, corpus, limit=None):
                                   corpus):
             warns.append("%s: number/unit %r not found in material "
                          "(verify it is a faithful copy)" % (sid, token))
+
+    # listener adaptation + Q&A prep + time budget + action titles
+    check_meta(outline, warns)
+    check_qna(outline, corpus, problems, warns)
+    check_timing(outline, warns)
+    check_action_titles(pages, warns)
     return problems, warns
 
 

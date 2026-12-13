@@ -140,13 +140,16 @@ OCR 后重跑解析；某文件 `status: "error"` → 不编造其内容；manif
 按 references/output-schema.md §2 的 schema 写 `/app/work/outline.json`。每页：
 
 - `type`（角色）+ `layout`（可选：**显式版式名或索引，必须从 manifest 抄写**，
-  优先于角色映射；不凭记忆造名字）+ `priority`（P0–P3）；
+  优先于角色映射；不凭记忆造名字）+ `priority`（P0–P3）+ `time_seconds`（本页
+  讲演秒数，与 `duration_minutes` 的可用预算一致，见下方时长校验）；
 - 唯一主张（title）+ ≤5 条要点（bullets，level 0-4）+ figures（图路径 + caption +
   status）；
 - `evidence`（locator 文件+页/节、逐字引文 ≤40 词、strength 四档：direct/indirect/
   inferred/gap——gap 打 `[证据缺口]`，**绝不编造**）；
-- `notes`（口语化讲稿：过渡句、数字读法、指图动作；不复读 bullets）+ `qa`（预期
-  追问与口径一致的回答）。
+- `notes`（口语化讲稿：过渡句、数字读法、指图动作；不复读 bullets）；
+- `qa`（预期追问，**全册合计 ≥3 条、覆盖 ≥3 类主题**）：每条 `q`/`a`（口径与页面
+  一致）+ `topic`（mechanism/data/control/limitation/method/general 之一）+ `evidence`
+  （`quote` 逐字引文 + `locator`，支撑该回答；引文逐字找不到会 fail）+ `page_ref`。
 
 图表页规则：引用论文原图（解析产物里的图片文件）+ 原文 caption；`kind` 区分
 data（实验数据图）与 schematic/conceptual（示意图），**示意图不得当数据展示**。
@@ -166,7 +169,10 @@ python /skills/weekly-skill/scripts/verify_outline.py \
 
 exit 0 = 干净（warn 允许）。硬失败项：evidence 缺 locator/缺逐字 quote、quote 在材料
 里**逐字找不到**、figure 标 available 但图注对不上材料且文件不存在、备注复读页面、
-页数超上限。**绝不靠编造引文「修复」**——引不出引文就砍该主张或改 `inferred`。
+页数超上限、**qa 回答的 evidence.quote 逐字找不到**。**绝不靠编造引文「修复」**——
+引不出引文就砍该主张或改 `inferred`。warn（合法但建议补）：`deck.audience`/`goal`/
+`audience_prior` 缺失、qa <3 条或 <3 类主题、`time_seconds` 总时长偏离 `duration_minutes`
+可用预算（分钟×60−60）>15%、裸章节词标题。
 
 ## Step 5 — 模板内装配 PPTX（脚本）
 

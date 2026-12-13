@@ -37,6 +37,7 @@
       "page_no": 1,
       "type": "title",
       "priority": "P0",
+      "time_seconds": 20,
       "title": "单层范德华磁体中的层分辨自旋波谱",
       "subtitle": "组会汇报 · 示例",
       "bullets": [],
@@ -50,6 +51,7 @@
       "page_no": 2,
       "type": "content",
       "priority": "P1",
+      "time_seconds": 50,
       "title": "单层磁体的长程磁序缺直接证据",
       "bullets": [
         "块体 CrI3 铁磁转变约 61 K",
@@ -60,12 +62,13 @@
         {"locator": "paper.txt 引言与问题", "quote": "块体 CrI3 的铁磁转变温度约 61 K，但单层极限下的磁序与自旋波谱缺乏直接的实验证据。", "strength": "direct"}
       ],
       "notes": "过渡：块体我们知道有磁序，但二维极限下有没有，一直没有直接看自旋波的实验。",
-      "qa": [{"q": "为什么只看自旋波？", "a": "自旋波谱直接反映交换耦合与各向异性，比静态磁化更严格。", "page_ref": 2}]
+      "qa": [{"q": "为什么只看自旋波？", "a": "自旋波谱直接反映交换耦合与各向异性，比静态磁化更严格。", "topic": "method", "evidence": {"quote": "观测到光学支自旋波的色散关系，交换刚度 J = 2.1 ± 0.2 meV", "locator": "paper.txt 摘要"}, "page_ref": 2}]
     },
     {
       "page_no": 3,
       "type": "content",
       "priority": "P1",
+      "time_seconds": 55,
       "title": "用自旋极化 STM 在 4.2 K 测自旋波色散",
       "bullets": [
         "自旋极化扫描隧道显微镜",
@@ -76,12 +79,13 @@
         {"locator": "paper.txt 方法", "quote": "通过在石墨烯/CrI3/金属堆叠上施加局域磁场，激发并探测自旋波，得到随波矢变化的色散关系。", "strength": "direct"}
       ],
       "notes": "讲清方法关键：用局域磁场激发，STM 探测，得到色散而不是单点。",
-      "qa": [{"q": "温度为什么是 4.2 K？", "a": "低温压低热涨落，才能分辨自旋波能隙。", "page_ref": 3}]
+      "qa": [{"q": "温度为什么是 4.2 K？", "a": "低温压低热涨落，才能分辨自旋波能隙。", "topic": "control", "evidence": {"quote": "我们使用自旋极化扫描隧道显微镜在 4.2 K 下测量单层 CrI3 的自旋波", "locator": "paper.txt 方法"}, "page_ref": 3}]
     },
     {
       "page_no": 4,
       "type": "picture",
       "priority": "P0",
+      "time_seconds": 60,
       "title": "光学支自旋波给出 J = 2.1 ± 0.2 meV",
       "bullets": [
         "光学支 Γ 点能隙 4.0 ± 0.3 meV",
@@ -94,12 +98,13 @@
         {"locator": "paper.txt 结果", "quote": "光学支在 Γ 点的能隙为 4.0 ± 0.3 meV，与 Ising 各向异性能 K = 1.6 ± 0.2 meV 一致。", "strength": "direct"}
       ],
       "notes": "指图：横轴波矢，纵轴能量，两条支。光学支能隙 4.0 meV，对应各向异性 1.6 meV，拟合交换刚度 2.1 meV。",
-      "qa": [{"q": "误差怎么来的？", "a": "拟合色散关系时从多个波矢点的统计误差传播得到。", "page_ref": 4}]
+      "qa": [{"q": "误差怎么来的？", "a": "拟合色散关系时从多个波矢点的统计误差传播得到。", "topic": "data", "evidence": {"quote": "光学支在 Γ 点的能隙为 4.0 ± 0.3 meV，与 Ising 各向异性能 K = 1.6 ± 0.2 meV 一致", "locator": "paper.txt 结果"}, "page_ref": 4}]
     },
     {
       "page_no": 5,
       "type": "closing",
       "priority": "P1",
+      "time_seconds": 55,
       "title": "二维极限下长程磁序有直接证据，但仍有边界",
       "bullets": [
         "光学支自旋波证实二维长程磁序",
@@ -109,7 +114,7 @@
         {"locator": "paper.txt 局限", "quote": "当前测量限于 4.2 K 单一温度；未测量磁场角度依赖；样品尺寸约 1 μm，边界效应未完全排除。", "strength": "direct"}
       ],
       "notes": "收尾：结论是二维长程磁序成立，下一步要补温度依赖和角度依赖。",
-      "qa": [{"q": "下一步做什么？", "a": "测不同温度与磁场角度，排除边界效应。", "page_ref": 5}]
+      "qa": [{"q": "下一步做什么？", "a": "测不同温度与磁场角度，排除边界效应。", "topic": "limitation", "evidence": {"quote": "当前测量限于 4.2 K 单一温度；未测量磁场角度依赖", "locator": "paper.txt 局限"}, "page_ref": 5}]
     }
   ],
   "cut_log": [

@@ -8,8 +8,11 @@ per-page layout_usage is recorded. This is a *self-check*, never a substitute
 for the platform's three fixed cases.
 
 Usage:
-  python self_test.py [--workdir ./_selftest]
+  python self_test.py [--workdir <dir>]
 Exit codes: 0 = pass, 1 = fail.
+
+By default the scratch dir is a fresh temp directory (never pollutes the skill
+root, so a run does not leak .pptx binaries into the submission bundle).
 """
 import argparse
 import json
@@ -17,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -57,12 +61,16 @@ def make_starting_deck(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--workdir", default=os.path.join(ROOT, "_selftest"))
+    ap.add_argument("--workdir", default=None,
+                    help="scratch dir (default: a fresh temp dir)")
     args = ap.parse_args()
-    wd = os.path.abspath(args.workdir)
-    if os.path.isdir(wd):
-        shutil.rmtree(wd)
-    os.makedirs(wd)
+    if args.workdir:
+        wd = os.path.abspath(args.workdir)
+        if os.path.isdir(wd):
+            shutil.rmtree(wd)
+        os.makedirs(wd)
+    else:
+        wd = tempfile.mkdtemp(prefix="ppt_selftest_")
     template = os.path.join(wd, "template.pptx")
     make_template(template)
 

@@ -30,9 +30,11 @@
    提炼 problem/method/results/limitations（带逐字引文），逐页决定角色与版式候选。
 4. **页级大纲 + 版式指定 + 证据映射**（Agent 亲自）：写 `outline.json`——每页一句
    主张、≤5 条要点、显式版式（从 manifest 抄）、逐字证据（locator + quote +
-   strength 四档）、分离的讲稿、问答预案。写完跑 `verify_outline.py` **画前校验
-   fail-stop**：quote 逐字回验、图号回验、数字单位反查源文、备注≠页面文字、主线
-   四段覆盖、页数上限——exit 0 才进入装配，绝不靠编造引文「修复」。
+   strength 四档）、分离的讲稿、问答预案（**≥3 条、≥3 类主题、每条带逐字 evidence**）、
+   每页 `time_seconds`（与 `duration_minutes` 可用预算对账）。写完跑 `verify_outline.py`
+   **画前校验 fail-stop**：quote 逐字回验、图号回验、数字单位反查源文、备注≠页面文字、
+   主线四段覆盖、页数上限、**问答引文反编造、听众画像/时长/行动式标题**——exit 0 才
+   进入装配，绝不靠编造引文「修复」。
 5. **模板内装配**：`build_deck.py` 用 `safe_add_slide`（partname 碰撞防护）真实克隆
    版式；**零硬编码字体/RGB**（主题缺 `<a:ea>` 时保留主题 token、只记替换风险，不写
    替换字体）；容量阶梯（裁剪→缩字号有地板→needs_split，**绝不靠增删页解决密度**）；

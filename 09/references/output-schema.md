@@ -49,6 +49,7 @@
       "type": "title | section | content | two_content | picture | closing | backup",
       "layout": "可选：显式版式名或索引（必须来自 manifest.json，不凭记忆造名字）",
       "priority": "P0 | P1 | P2 | P3",
+      "time_seconds": 50,
       "title": "本页唯一主张（一句话，可讲出口）",
       "subtitle": "副标题（title/section 页可选）",
       "bullets": ["要点（≤5 条，每条 ≤2 行）", "  - 子要点（两空格开头=二级）",
@@ -62,7 +63,10 @@
          "locator": "源定位"}
       ],
       "notes": "完整讲稿（口语化，含过渡句与数字读法，不复读 bullets）",
-      "qa": [{"q": "预期追问", "a": "回答要点（口径与页面一致）", "page_ref": 5}]
+      "qa": [{"q": "预期追问", "a": "回答要点（口径与页面一致）",
+              "topic": "mechanism | data | control | limitation | method | general",
+              "evidence": {"quote": "逐字引文（支撑回答）", "locator": "…"},
+              "page_ref": 5}]
     }
   ],
   "cut_log": [
@@ -121,9 +125,12 @@
 
 `verify_outline.py` 在渲染前硬校验证据完整性，exit 0 = 干净（warn 允许）：
 - `problems`（fail）：evidence 缺 locator / 缺逐字 quote、quote 在材料里逐字找不到、
-  figure 标 available 但图注对不上且文件不存在、备注复读页面、页数超上限；
+  figure 标 available 但图注对不上且文件不存在、备注复读页面、页数超上限、
+  **qa 回答的 evidence.quote 逐字找不到（反编造）**；
 - `warns`（合法科学状态）：无 evidence 页、备注为空、标题 >60 字、bullet >90 字、
-  数字/单位在源文中找不到（提示复核是否忠实抄写）。
+  数字/单位在源文中找不到（提示复核是否忠实抄写）、**deck.audience / goal /
+  audience_prior 缺失、qa <3 条或 <3 类主题、time_seconds 总时长偏离时长预算、
+  裸章节词标题（应改成完整句主张）**。
 
 ## 3. result.json（Step 7 终稿；Step 1 先写全 null 保底版）
 
