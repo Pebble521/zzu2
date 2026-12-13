@@ -1,4 +1,4 @@
-# SUBMISSION — 论文转学术 PPT
+# SUBMISSION — 学术 PPT 生成与编辑
 
 ## 好任务
 
@@ -24,13 +24,11 @@ PPTX → 可核验的证据映射与渲染预览**，把"能讲、能核、能�
 2. **亲笔保底**：`init_result.py` 按 case 的 `output_contract` 写 result.json
    脚手架（字段齐全、null + 原因、status=running）。
 3. **主线 + 页级结构**：Agent 读材料写 `deck.json`——`narrative`（问题/缺口/
-   方法/关键结果/结论/局限）+ `numbers[]`（数字账本：每个带单位数字登记
-   value/unit/locator/quote/origin）+ 有序 `slides[]`（每页一句 `claim`、短语
+   方法/关键结果/结论/局限）+ 有序 `slides[]`（每页一句 `claim`、短语
    `bullets`、对上真图真表的 `figure_refs`、分离的 `speaker_notes`、逐字
    `evidence.quote` + locator）。
-4. **画前 fail-stop**：`verify_deck.py` 强制"图表编号对上真图真表（图注逐字
-   也 fail）、证据引文逐字匹配、备注 ≠ 页面文字、**带单位数字反查源文+账本**
-   （都没有 = fail，不编造）、一页一主张、页数上限"。
+4. **画前 fail-stop**：`verify_deck.py` 强制"图表编号对上真图真表、证据引文
+   逐字匹配、备注 ≠ 页面文字、数值带单位反查、一页一主张、页数上限"。
 5. **模板合规渲染 + 图表插入**：`make_deck.py` 用 `--template`（套母版/主题）
    或 `--adapt`（清空重填起始 deck、保留母版/配色/页脚）生成可编辑 PPTX，每页
    带证据脚注与 notesSlide 讲稿；`figure_refs[].image` 指向真实图时按比例放

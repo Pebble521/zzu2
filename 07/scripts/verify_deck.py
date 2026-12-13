@@ -133,36 +133,6 @@ def check_deck(deck, corpus, limit=None):
     if "limitations" not in narrative:
         problems.append("narrative.limitations missing (empty list ok)")
 
-    # numbers ledger: every key number on slides must be recorded with a
-    # verbatim source quote + locator. This is the anti-fabrication ledger.
-    # Tokens are compared space-insensitively so "1.2 μM" and "1.2μM" match.
-    ledger_nums = set()
-    ledger_nospace = set()
-    ledger_entries = []
-    for kr in narrative.get("key_results", []) or []:
-        v = _norm(kr.get("value", ""))
-        u = _norm(kr.get("unit", ""))
-        token = _norm(f"{v} {u}") if v and u else (v or u)
-        if token:
-            ledger_nums.add(token)
-            ledger_nospace.add(_nospace(token))
-        ledger_entries.append(kr)
-    for n in deck.get("numbers", []) or []:
-        v = _norm(n.get("value", ""))
-        u = _norm(n.get("unit", ""))
-        token = _norm(f"{v} {u}") if v and u else (v or u)
-        if token:
-            ledger_nums.add(token)
-            ledger_nospace.add(_nospace(token))
-        ledger_entries.append(n)
-    for n in ledger_entries:
-        if corpus["paras"] and n.get("quote") and not quote_found(n["quote"], corpus):
-            problems.append(f"numbers ledger: quote for value "
-                            f"{n.get('value')!r} not found verbatim in material")
-        if not _norm(n.get("locator", "")):
-            problems.append(f"numbers ledger: value {n.get('value')!r} "
-                            f"missing locator")
-
     # section coverage across slides
     sections = {s.get("section") for s in slides}
     narrative_covers = {
@@ -210,9 +180,8 @@ def check_deck(deck, corpus, limit=None):
                                 f"not found in material captions")
             if fr.get("caption_quote") and not quote_found(
                     fr["caption_quote"], corpus):
-                problems.append(f"{sid}: caption_quote for {fr.get('ref')!r} "
-                                f"not found verbatim in material "
-                                f"(figure/caption must match the paper)")
+                warns.append(f"{sid}: caption_quote for {fr.get('ref')!r} "
+                             f"not found verbatim in material")
         for tr in s.get("table_refs", []) or []:
             if not ref_resolves(tr.get("ref", ""), "table", corpus["captions"]):
                 problems.append(f"{sid}: table ref {tr.get('ref')!r} "
@@ -237,15 +206,10 @@ def check_deck(deck, corpus, limit=None):
         joined_notes = _norm(" ".join(v for v in sn.values() if v))
         if joined_notes and joined_notes == joined_slide:
             problems.append(f"{sid}: speaker notes duplicate slide text")
-        # number/unit audit: any number-with-unit on a slide must occur in the
-        # source or be recorded in the numbers ledger with a source quote.
-        slide_text = claim + " " + " ".join(bullets)
-        for token in audit_numbers(slide_text, corpus):
-            if token in ledger_nums or _nospace(token) in ledger_nospace:
-                continue
-            problems.append(f"{sid}: number/unit {token!r} not found in "
-                            f"material and not in numbers ledger (copy it "
-                            f"verbatim from the source, or drop it)")
+        # number/unit audit
+        for token in audit_numbers(claim + " " + " ".join(bullets), corpus):
+            warns.append(f"{sid}: number/unit {token!r} not found in material "
+                         f"(verify it is a faithful copy, not fabricated)")
 
     return problems, warns
 

@@ -1,4 +1,4 @@
-# paper-to-ppt
+# academic-ppt-editing
 
 An Agent skill for **paper → academic slide deck**: main-line extraction, one
 page-level claim per slide, figure/table evidence mapping, template-faithful

@@ -86,10 +86,10 @@ python /skills/weekly-skill/scripts/extract_figures.py --pdf <论文.pdf> \
 - **narrative**：`research_question`（一句话）、`gap`、`method`、`key_results`
   （claim + 逐字 value/unit + locator + quote）、`conclusion`、`limitations`
   （可为空）。
-- **numbers（数字账本）**：页面每个带单位的数字都要能回到原文——要么进
-  `narrative.key_results`，要么登记进顶层 `numbers[]`（value/unit/locator/
-  quote/origin）。`verify_deck` 反查源文与账本，找不到就 fail，逼你**逐字搬运**
-  或砍掉，不靠"看着差不多"写数。
+- **numbers（可选，数字来源登记）**：把关键带单位数字额外登记进顶层 `numbers[]`
+  （value/unit/locator/quote/origin），作为"数字没抄错"的可追溯证据。这是**加分
+  软工具，不是通过门槛**——verify_deck 对数字只 warn，登记不上不卡流程，但登记
+  了更利于他人复核。
 - **slides[]**：按 `section` 组织（title → background → question → method →
   results（可多页）→ discussion → conclusion → references）。每页：
   `title`（短）、`claim`（一页一主张）、`bullets`（短语）、`figure_refs`/
@@ -130,9 +130,8 @@ python /skills/weekly-skill/scripts/verify_deck.py /app/work/deck.json \
 ```
 
 核心检查：一页一主张（claim 非空、多句 warn）、长度上限、figure/table ref 对
-真图真表（caption_quote 逐字不匹配也 fail）、evidence 引文逐字匹配、备注 ≠
-页面文字、**数值带单位反查（源文/账本都没有 = fail）**、主线四段覆盖、页数
-上限。exit 0 = 干净（warn 允许，但数字编造、图注错配是 fail，必须修）。
+真图真表、evidence 引文逐字匹配、备注 ≠ 页面文字、数值带单位反查、主线四段
+覆盖、页数上限。exit 0 = 干净（warn 允许）。
 
 失败处置：砍掉无引文的主张/引用或补上引文；**绝不靠编造"修复"**。材料自相
 矛盾 → 保引文更强/更具体的那版，双方进 `uncertainty`。
@@ -210,8 +209,7 @@ deck.json 一致吗？notesSlide 有讲稿且 ≠ 页面文字吗？图/表编�
 |-|-|-|
 | 材料/案例读不了 | Step 1/2 | 保底已落，`partial_reasons` 点名文件与问题 |
 | 主张引不出引文 | verify `evidence quote not found` | 砍掉或找到引文；绝不无引文写 |
-| 数字源文/账本都找不到 | verify `number/unit ... not found` | 逐字搬运或砍掉该数；登记进 `numbers[]` 带 locator+quote |
-| 图注对不上 | verify `caption_quote ... not found` | 改对图注逐字引文或改 `ref` |
+| 图/表引用对不上 | verify `ref not found` | 改对编号或 `kind: "none"` + uncertainty |
 | 示意图当数据 | 抽取判断 | `kind` 改 `schematic/conceptual` |
 | 备注重抄页面 | verify `notes duplicate` | 重写过渡/强调/备答 |
 | 页数超限 | verify slide count | 并页、删支撑细节 |

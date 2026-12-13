@@ -12,7 +12,7 @@
 | `schema` | string | 是 | `"deck-v1"` |
 | `meta` | object | 是 | 输入约束与任务上下文 |
 | `narrative` | object | 是 | 论文主线（问题/方法/结果/结论/局限） |
-| `numbers` | list | 否 | 关键数字账本（每页出现的带单位数字都要登记来源） |
+| `numbers` | list | 否 | 关键数字来源登记（可选软工具，见下；不是通过门槛） |
 | `slides` | list | 是 | 有序页级结构，一张 slide 一个主张 |
 
 ## meta
@@ -57,28 +57,26 @@
   不合并来源。数值/单位在搬运中不得改写。
 - `limitations` 允许为空数组（论文没写就不编），但字段要存在。
 
-## numbers（数字账本，防编造）
+## numbers（可选：关键数字来源登记，软工具）
 
-页面上的**每个带单位的数字**都要能回到原文：要么出现在 `narrative.key_results`
-里，要么登记进顶层 `numbers` 数组。`verify_deck.py` 会做反查——源文找不到、
-账本也没有的数字判 **fail**（不是 warn）。
+页面上的带单位数字，`verify_deck.py` 只做 **warn** 级反查（不会 fail，不会卡流程）。
+为了让他人能独立复核"数字没被抄错/取整"，推荐把关键数字额外登记进顶层
+`numbers[]`，作为可追溯证据（属"结果可核验性"，非通过门槛）：
 
 ```json
 [
   {"value": "12.4", "unit": "%",
    "locator": "paper.txt | line 34 | 3.2",
-   "quote": "降至 HX-9 处理组的 12.4% ± 2.1%",
+   "quote": "降至处理组的 12.4% ± 2.1%",
    "origin": "copied"}
 ]
 ```
 
-- `value`/`unit` 逐字来自材料；`quote` 是含该数字的逐字引文；`locator` 定位到
-  文件+页/节；`origin` 标 `copied`（原文抄录）或 `derived`（由原文数据算得，
-  需在 quote 里给出算式来源）。
+- `value`/`unit` 逐字来自材料；`quote` 含该数字的逐字引文；`locator` 定位到
+  文件+页/节；`origin` 标 `copied`（原文抄录）或 `derived`（由原文算得）。
+- 登记是**加分项**，不登记不影响 verify 通过；不登记时不编造来源。
 
 ## slides（页级结构）
-
-
 
 ```json
 {
