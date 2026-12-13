@@ -119,6 +119,11 @@ model.json 是示意图的唯一事实源。Agent 从来源材料抽取；下游
 
 ## figure_type 专属字段（装置 / 流程 / 路线）
 
+> 渲染器统一用「实体框 + 关系箭头 + groups 嵌套框 + compartments 区室带 + precedes 步骤序」出图。
+> 下面的 `kind`/`qty`/`side`/`offset`/`flow`/`step` 字段**只作语义记录与溯源**，**不改变绘制样式**——
+> 当前未实现装置端口锚点、废料/回流专属线型等按 `figure_type` 区分的图元。装置/流程/路线请用
+> 实体+关系+groups+precedes 建模，产出的是通用关系示意图。
+
 - **apparatus（装置结构）**：实体可带
   - `kind` ∈ {`source`,`pump`,`meter`,`valve`,`reactor`,`heater`,`cooler`,`sensor`,`analyzer`,`controller`,`junction`,`outlet`}（部件类型，决定图元样式）；
   - `qty`（相同件计数，供清单核对）、`sub`（只写原文给出的规格/单位，缺失留空进 uncertainty）；

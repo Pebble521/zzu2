@@ -47,6 +47,7 @@ description: Generate or edit publication-ready scientific figures — experimen
    - **process（步骤流程）**：步骤号保真（`step`: 1,2,2a…，按源顺序）；`kind:decision` 只在源给出明确判定条件时用，分支边带条件标签；回流/循环 = `flow:loop`。
    - **route（技术路线）**：`groups`（`stage`/`lane`）+ `kind:io`/`method`/`milestone` + `flow:sequence`/`dependency`/`loop`，阶段目标、输入输出、里程碑依赖写清。
    - **mechanism/pathway（机制通路）**：受体/配体/转录因子按区室定位（`compartments`），基因斜体/蛋白正体，`recruits`/`modifies`(P/Ub)/`transports` 等见 `references/bio-naming.md`。
+   > 渲染器统一按「实体+关系+groups+compartments+precedes」出图；apparatus/process/route 的 `kind`/`side`/`offset`/`flow`/`step` 只作溯源记录、**不改变绘制样式**（未实现专属图元），详见 `references/model-schema.md`。
    每条实体/关系带 `evidence:{quote,locator,source}`（quote 逐字复制，只修 PDF 换行）。
 3. 一条命令渲染+校验+导出：
    ```bash
