@@ -82,6 +82,11 @@ def main():
     ok &= step("analyze_template",
                [sys.executable, os.path.join(HERE, "analyze_template.py"),
                 template, "--out", os.path.join(wd, "manifest.json")]) == 0
+    ok &= step("verify_outline",
+               [sys.executable, os.path.join(HERE, "verify_outline.py"),
+                "--outline", outline,
+                "--materials", os.path.join(wd, "materials_index.json"),
+                "--out", os.path.join(wd, "verify_outline_report.json")]) == 0
     ok &= step("build_deck",
                [sys.executable, os.path.join(HERE, "build_deck.py"),
                 "--outline", outline, "--template", template,
@@ -128,6 +133,58 @@ def main():
     except Exception as exc:  # noqa: BLE001
         ok = False
         steps.append({"step": "edit_readback", "exit": 1, "output": str(exc)})
+    # ---- migrate mode regression: starting deck -> target template ----
+    migrate_outline = {
+        "case_id": "migrate-test",
+        "pages": [
+            {"page_no": 1, "source_slide_index": 1, "type": "content",
+             "title": "Migrated-Title",
+             "evidence": [{"locator": "材料 p.1", "quote": "逐字", "strength": "direct"}]},
+            {"page_no": 2, "source_slide_index": 2, "type": "content",
+             "bullets": ["迁移后要点"],
+             "evidence": [{"locator": "材料 p.9", "quote": "结论", "strength": "direct"}]},
+        ],
+    }
+    migrate_outline_path = os.path.join(wd, "migrate_outline.json")
+    with open(migrate_outline_path, "w", encoding="utf-8") as f:
+        json.dump(migrate_outline, f, ensure_ascii=False)
+    ok &= step("migrate_deck",
+               [sys.executable, os.path.join(HERE, "migrate_deck.py"),
+                "--outline", migrate_outline_path,
+                "--template", template, "--starting-deck", starting,
+                "--out", os.path.join(wd, "deck_migrated.pptx"),
+                "--report", os.path.join(wd, "migrate_report.json")]) == 0
+    try:
+        from pptx import Presentation
+        prs_m = Presentation(os.path.join(wd, "deck_migrated.pptx"))
+        with open(os.path.join(wd, "migrate_report.json"), encoding="utf-8") as f:
+            rep_m = json.load(f)
+        assert len(prs_m.slides) == 2, len(prs_m.slides)
+        assert rep_m["migrations"][1]["cloned_shapes"] >= 0
+        steps.append({"step": "migrate_readback", "exit": 0,
+                      "output": "slides=%d migrations=%d" % (
+                          len(prs_m.slides), len(rep_m["migrations"]))})
+    except Exception as exc:  # noqa: BLE001
+        ok = False
+        steps.append({"step": "migrate_readback", "exit": 1, "output": str(exc)})
+    # ---- independent audit: OOXML chain + template byte fidelity (no soffice needed) ----
+    ok &= step("audit_delivery",
+               [sys.executable, os.path.join(HERE, "audit_delivery.py"),
+                "--pptx", os.path.join(wd, "deck.pptx"),
+                "--outdir", os.path.join(wd, "audit"),
+                "--template", template,
+                "--out", os.path.join(wd, "audit_report.json")]) == 0
+    try:
+        with open(os.path.join(wd, "audit_report.json"), encoding="utf-8") as f:
+            audit = json.load(f)
+        assert audit["ooXML_chain"]["ok"], audit["ooXML_chain"]["problems"]
+        assert audit["template_fidelity"]["ok"], audit["template_fidelity"]
+        steps.append({"step": "audit_readback", "exit": 0,
+                      "output": "chain_ok=%s fidelity_ok=%s" % (
+                          audit["ooXML_chain"]["ok"], audit["template_fidelity"]["ok"])})
+    except Exception as exc:  # noqa: BLE001
+        ok = False
+        steps.append({"step": "audit_readback", "exit": 1, "output": str(exc)})
     # verify deck opens and layout_usage recorded
     try:
         from pptx import Presentation

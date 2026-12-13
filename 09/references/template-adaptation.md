@@ -57,9 +57,10 @@ has_subtitle / body_count / picture_count），六个内容角色按表选版式
 - **从不写 run 级字体名或 srgbClr** —— 主题字体/颜色经 master→layout→placeholder
   链继承。换模板，产出自动跟随。
 - 字号阶梯是唯一显式排版属性，全部记录在 build_report 供审计。
-- **唯一受审计的字体例外**：模板主题缺 `<a:ea>` 字体时，对含 CJK 的 run 补写
-  `Noto Sans CJK SC`（`a:latin` + `a:ea` typeface），写进 `build_report.font_overrides`
-  （font/runs/reason），保证中文不塌回系统默认；主题有 `a:ea` 时不写，仍零硬编码。
+- **主题缺 `<a:ea>` 字体时也不写替换字体**：保留主题 token，把替换风险记入
+  `build_report.font_risks`（issue/policy/action），并在渲染预览里核验 CJK/希腊/数学
+  字形。仅当显式传 `--cjk-font "字体名"` 才写（记入 `font_overrides`，属显式选择，
+  非默认行为）。
 - 字体缺失场景：交给导出端的 font-discovery 工具核对渲染结果；检查器只报告
   「谁覆盖了主题字体」（FONT_OVERRIDE），不擅自替换。
 

@@ -1,6 +1,6 @@
 ---
 name: academic-ppt-template-adaptation
-description: Adapt a paper or research material into a GIVEN PowerPoint template and produce a template-compliant, evidence-traceable academic deck. Extracts the research question, method, results and limitations into a narrative spine; analyzes the template's real capabilities (layouts, placeholders, theme fonts/colors, text-size ladders, anomalies) into a manifest; maps each page's content role to a layout; builds fresh or adapts an existing starting deck in place (edit mode preserving untouched slides); extracts PDF figures; assembles slides via real master/layout placeholders with a capacity ladder (trim bullets, then shrink sizes never below readability floors, then split); renders a PDF preview; runs a whole-deck consistency scan (overflow, font-size floors, image distortion, theme-inheritance violations) in a fix loop; and returns a contract-complete result.json with page-level evidence mapping. Use when a task provides a template pptx plus paper/material and audience/duration/slide constraints and asks for academic slides that truly inherit the template, or asks to adapt fixed content into a specified deck format. Do NOT use for statistical-chart computation, scientific figure design/beautification, or academic prose writing.
+description: Adapt a paper or research material into a GIVEN PowerPoint template and produce a template-compliant, evidence-traceable academic deck. Extracts the research question, method, results and limitations into a narrative spine; analyzes the template's real capabilities (layouts, placeholders, theme fonts/colors, text-size ladders, anomalies) into a manifest; maps each page's content role to a layout; builds fresh on the target template, or migrates an existing starting deck's native shapes/tables/charts/images/notes into a DIFFERENT target template (part cloning + id/connector/relationship remapping + uniform geometry scaling); assembles slides via real master/layout placeholders with a capacity ladder (trim bullets, then shrink sizes never below readability floors, then split); binds a dynamic slide-number field; renders a PDF preview; runs a whole-deck consistency scan (overflow, font-size floors, image distortion, theme-inheritance violations) in a fix loop; runs an independent re-render + OOXML inheritance/byte-fidelity audit; and returns a contract-complete result.json with page-level evidence mapping. Use when a task provides a template pptx plus paper/material and audience/duration/slide constraints and asks for academic slides that truly inherit the template, or provides a starting deck whose content must be carried into a target template. Do NOT use for statistical-chart computation, scientific figure design/beautification, or academic prose writing.
 ---
 
 # 学术 PPT 模板与格式适配 Skill
@@ -31,9 +31,9 @@ description: Adapt a paper or research material into a GIVEN PowerPoint template
 
 1. **新页只用 `safe_add_slide(layout)`**（脚本内置）：真实克隆版式，绝不复制现有页，
    杜绝 partname 碰撞；
-2. **零硬编码视觉**：不写字体名、不写 RGB 颜色；两处**受审计例外**——字号阶梯
-   （记录在 build_report），以及模板主题缺 `<a:ea>` 时对含 CJK 的 run 补写
-   `Noto Sans CJK SC`（写进 `build_report.font_overrides`，可逐条复核）；
+2. **零硬编码视觉**：不写字体名、不写 RGB 颜色；唯一显式排版是字号阶梯（记录在
+   build_report）。主题缺 `<a:ea>` 时**保留主题 token、不写替换字体**，把替换风险记入
+   `build_report.font_risks`，并在 Step 6 的 PNG 预览里核验 CJK/希腊/数学字形；
    check_deck 的 FONT_OVERRIDE/COLOR_OVERRIDE 为证；
 3. **字号有下限**（默认 title≥20 / body≥14 / caption≥10pt）：装不下就走
    裁剪→缩字号→needs_split，绝不压到不可读；
@@ -50,6 +50,11 @@ description: Adapt a paper or research material into a GIVEN PowerPoint template
    `output_contract`（**dict 或 list；可能不存在**）。若环境提供
    `environment/resources.yaml`，先读它确认预装工具（python-pptx、LibreOffice/soffice、
    pdftotext、pdftoppm）。
+   **同时判断输入形态**（决定 Step 5 用哪条装配命令，三者不可混用）：
+   - **只有目标模板 + 材料** → `build_deck.py`（从零在目标模板上建册）；
+   - **目标模板 + 起始 deck + 材料**（最常见，题面「需要编辑/适配时提供实际起始
+     deck」）→ `migrate_deck.py`（把起始 deck 内容迁进目标模板）；
+   - **只有起始 deck、无独立目标模板** → `build_deck.py --edit`（原地改，保留未触碰页）。
 2. **立刻写** `/app/output/result.json` 保底版：`case_id` + 契约全部字段（有契约
    逐字段镜像——dict 用其键、list 用每项的 `name`；无契约用
    references/output-schema.md §3 默认契约）+ 每字段 `null` + `null_reasons` +
@@ -150,7 +155,22 @@ data（实验数据图）与 schematic/conceptual（示意图），**示意图�
 **异常处置**：材料撑不起某关键页 → evidence 用 `gap` + 明确缺口描述；无逐字引文
 支撑的数字 → 不上页或标 `inferred`；取舍全部进 `cut_log`。
 
+**画前校验（fail-stop，渲染前必须过）**：写完整 outline 后立刻跑，把「证据是否真
+能对上材料」变成脚本闸门，而不是靠自觉：
+
+```bash
+python /skills/weekly-skill/scripts/verify_outline.py \
+  --outline /app/work/outline.json --materials /app/work/materials_index.json \
+  --limit <案例页数> --out /app/work/verify_outline_report.json
+```
+
+exit 0 = 干净（warn 允许）。硬失败项：evidence 缺 locator/缺逐字 quote、quote 在材料
+里**逐字找不到**、figure 标 available 但图注对不上材料且文件不存在、备注复读页面、
+页数超上限。**绝不靠编造引文「修复」**——引不出引文就砍该主张或改 `inferred`。
+
 ## Step 5 — 模板内装配 PPTX（脚本）
+
+### 5a. 只有目标模板 + 材料 → 从零建册
 
 ```bash
 python /skills/weekly-skill/scripts/build_deck.py --outline /app/work/outline.json \
@@ -158,8 +178,27 @@ python /skills/weekly-skill/scripts/build_deck.py --outline /app/work/outline.js
   --max-slides <案例页数约束> --report /app/work/build_report.json
 ```
 
-**案例给了「起始 deck」要你改/适配时**（task.md 里提供既有 pptx 而非空白模板）——
-用 `--edit` 保源编辑，绝不整册重建：
+### 5b. 目标模板 + 起始 deck + 材料 → 迁移内容（**常见场景，别混用**）
+
+起始 deck 的内容要**迁进目标模板**，而不是在起始 deck 上原地改、也不是把目标模板
+当空白重写。用 `migrate_deck.py`：
+
+```bash
+python /skills/weekly-skill/scripts/migrate_deck.py \
+  --outline /app/work/outline.json \
+  --template <目标模板.pptx> --starting-deck <起始deck.pptx> \
+  --out /app/output/deck.pptx --report /app/work/migrate_report.json
+```
+
+outline 里每页用 `source_slide_index`（1 起）指名要迁移的起始 deck 页；页内
+`title/bullets/figures/notes` 只覆盖你改动的部分，未指定的字段保留迁移来的内容。
+脚本对标题/副标题/正文重绑定到目标版式占位符（保留目标 bodyPr/lstStyle 以继承
+主题），对图片/原生表格/图表/自定义形状做深拷贝 + 唯一 `p:cNvPr/@id` 重赋值 +
+连线 `stCxn/endCxn` 重映射 + `r:embed/id/link` 重映射（图片成为目标包内独立部件）
++ 尺寸变化时等比缩放，页脚/页码留给目标模板。迁移后把「迁移报告」并入 result.json
+的 `template_inheritance`，使「内容来自起始 deck、版式来自目标模板」可查。
+
+### 5c. 只有起始 deck、无独立目标模板 → 原地编辑
 
 ```bash
 python /skills/weekly-skill/scripts/build_deck.py --outline /app/work/outline.json \
@@ -180,8 +219,8 @@ outline 用三个字段表达编辑意图（schema 见 references/output-schema.
 - `layout_usage`（每页实际版式与选择方式——模板继承对账依据）、`demotions`
   （超预算降级为 backup 的页）、`figure_status`、`adaptations`、`warnings`。
 
-**needs_split 的页由你拆成两页**（裁剪和缩字号已自动做过仍不够），改 outline 重跑。
-demotions 非空且你不同意脚本的选择 → 回 Step 4 调整 outline 再跑。迭代 ≤2 轮，
+**needs_split 或 SLIDE_BUDGET_EXCEEDED 的页 → 回 Step 4 精简文字/重排/换更好的真实版式**
+（**绝不靠增删页数解决密度**——固定页数是硬约束，改文字而非加页）。迭代 ≤2 轮，
 变更记入 `change_records`。
 
 ## Step 6 — 渲染预览 + 整册一致性扫描（脚本 → 你决策）
@@ -206,6 +245,22 @@ python /skills/weekly-skill/scripts/check_deck.py \
      出现即回查 outline/装配路径。
 
 修复循环最多 2 轮；仍剩 error 就在 result.json 如实标注 `partial` + 残留项。
+
+3. **独立重渲染审计**（把「能否复跑、模板是否真套用」从自觉变成脚本闸门）：
+
+```bash
+python /skills/weekly-skill/scripts/audit_delivery.py \
+  --pptx /app/output/deck.pptx --outdir /app/output/previews \
+  --template <目标模板.pptx> --sources <材料文件或目录> \
+  --out /app/work/audit_report.json
+```
+
+audit_report 四项：`ooXML_chain`（每页 slide→layout→master→theme 关系逐条解析，
+缺关系即 error）；`template_fidelity`（目标模板的 master/layout/theme 部件与最终 deck
+**逐字节比对**，changed/missing 如实列出）；`source_hashes`（源文件 sha256 重算，防
+篡改）；`rerender`（独立 soffice→pdftoppm 重渲染，PDF 页数=slide 数、PNG 非空白）。
+`ooXML_chain` 有 error 或 `template_fidelity.ok=false` 即回 Step 5 修复；渲染工具缺失
+则如实记 `render_gap`，不冒充已出 PDF。
 
 ## Step 7 — 完成契约输出与复核
 
@@ -246,12 +301,15 @@ FONT_SIZE_FLOOR / IMAGE_DISTORTION / PDF_PAGE_MISMATCH 等）：能自动补偿�
 - `scripts/parse_sources.py` — 源材料解析（只读，带 sha256 与定位）
 - `scripts/extract_figures.py` — PDF 图提取（整页渲染 + 内嵌位图，可降级）
 - `scripts/analyze_template.py` — 模板能力清单（只读；核心差异化）
-- `scripts/build_deck.py` — 模板内装配（outline→版式克隆 + 容量阶梯 + `--edit` 保源编辑 + CJK 字体兜底）
+- `scripts/verify_outline.py` — 画前校验 fail-stop（证据逐字回验 + 图号 + 数字反查 + 备注去重）
+- `scripts/build_deck.py` — 模板内装配（从零建册 + 容量阶梯 + 动态页码 + `--edit` 原地编辑 + CJK 风险记录）
+- `scripts/migrate_deck.py` — 起始 deck → 目标模板迁移（占位符重绑定 + 部件克隆 + 关系重映射 + 等比缩放）
+- `scripts/audit_delivery.py` — 独立重渲染审计（OOXML 继承链 + 模板字节保真 + 源哈希 + 重渲染核对）
 - `scripts/render_preview.py` — PDF 渲染 + 往返校验
 - `scripts/check_deck.py` — 整册一致性审计（fix 循环的输入；核心资产）
 - `scripts/check_result.py` — result.json 契约校验
 - `scripts/init_result.py` — result.json 保底脚手架
-- `scripts/tmpl_common.py` — 共享库（几何/主题/容量估算/角色映射）
+- `scripts/tmpl_common.py` — 共享库（几何/主题/容量估算/角色映射/动态页码）
 - `references/output-schema.md` — outline.json / result.json 数据模式
 - `references/template-adaptation.md` — 映射/阶梯/图片/颜色规则细节
 - `references/scenario-playbooks.md` — 三场景判据

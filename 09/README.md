@@ -18,11 +18,14 @@ references/
   scenario-playbooks.md     组会 / 答辩 / 评审三场景判据 + 证据强度
   exceptions.md             异常码字典与处置路径
 scripts/
-  tmpl_common.py            共享库（几何/主题/容量估算/角色映射）
+  tmpl_common.py            共享库（几何/主题/容量估算/角色映射/动态页码）
   parse_sources.py          源材料解析（sha256 + 定位索引 + 图/表清单）
   extract_figures.py        PDF 图提取（整页渲染 + 内嵌位图，可降级）
   analyze_template.py       模板能力清单（版式/占位符/主题/异常）
-  build_deck.py             模板内装配（safe_add_slide + 容量阶梯 + --edit 保源编辑 + CJK 兜底）
+  verify_outline.py         画前校验 fail-stop（证据逐字回验 + 图号 + 数字反查）
+  build_deck.py             模板内装配（从零建册 + 容量阶梯 + 动态页码 + --edit 保源编辑）
+  migrate_deck.py           起始 deck → 目标模板迁移（占位符重绑定 + 部件克隆 + 关系重映射）
+  audit_delivery.py         独立重渲染审计（OOXML 继承链 + 模板字节保真 + 源哈希）
   render_preview.py         PDF 渲染 + 往返校验
   check_deck.py             整册一致性审计（溢出/字号地板/变形/继承违规）
   check_result.py           result.json 契约校验

@@ -27,7 +27,7 @@ Core guarantees (see references/template-adaptation.md):
 
 Usage:
   python build_deck.py --outline outline.json --out deck.pptx \\
-      [--template template.pptx] [--edit] [--cjk-font auto|none|"Font"] \\
+      [--template template.pptx] [--edit] [--cjk-font none|"Font"] \\
       [--max-slides N] [--report build_report.json] \\
       [--floor-title 20] [--floor-body 14] [--floor-caption 10]
 
@@ -50,14 +50,9 @@ from pptx.util import Inches, Pt
 from tmpl_common import (
     AdaptError, DEFAULT_FLOORS, body_level_size, effective_geometry,
     estimate_text_height_pt, force_utf8_stdout, master_text_styles, open_pptx,
-    para_dicts_from_bullets, ph_type_name, resolve_layout, theme_of,
-    title_default_size, write_json,
+    para_dicts_from_bullets, ph_type_name, resolve_layout, set_dynamic_slidenum,
+    theme_of, title_default_size, write_json,
 )
-
-# Default East-Asian typeface used ONLY when the template theme declares no
-# <a:ea> font. This is the single audited exception to the zero-hardcode rule
-# and is recorded in build_report.font_overrides.
-DEFAULT_CJK_FONT = "Noto Sans CJK SC"
 
 MIN_BULLETS_AFTER_TRIM = 4
 MAX_LEVEL = 4
@@ -423,31 +418,18 @@ def evidence_locator_lines(page):
 # slide-budget demotion (P3->P2 to backup, never silent deletion)
 # ---------------------------------------------------------------------------
 def enforce_budget(pages, max_slides, report):
+    """Hard fixed-count rule: never add/drop slides to fix density. If the outline
+    exceeds the budget, warn and leave it unchanged so the Agent trims/merges prose
+    in Step 4 instead of padding or silently demoting pages."""
     content = [p for p in pages if p.get("type") != "backup"]
     over = len(content) - max_slides
     if over <= 0:
         return pages
-    order = {"P3": 0, "P2": 1, "P1": 2, "P0": 3}
-    demoted = []
-    rank = sorted(range(len(pages)),
-                  key=lambda i: order.get(pages[i].get("priority", "P1"), 2))
-    for idx in rank:
-        if over <= 0:
-            break
-        p = pages[idx]
-        if p.get("type") in ("title", "closing") or p.get("priority") == "P0":
-            continue
-        if p.get("type") == "backup":
-            continue
-        p["type"] = "backup"
-        demoted.append({"page": p.get("page_no"), "title": p.get("title"),
-                        "priority": p.get("priority", "P1")})
-        over -= 1
-    if demoted:
-        report["demotions"] = demoted
-        report["warnings"].append(
-            "slide budget exceeded: %d page(s) demoted to backup appendix" % len(demoted))
-    return pages
+    report["warnings"].append(
+        "SLIDE_BUDGET_EXCEEDED: %d content page(s) over the fixed limit of %d — "
+        "edit prose / reflow / merge to fit; never add or drop slides to fix density"
+        % (over, max_slides))
+    return pages  # unchanged; the Agent must trim the outline
 
 
 # ---------------------------------------------------------------------------
@@ -595,6 +577,22 @@ def populate_slide(prs, slide, page, master, master_styles, floors, report, rep,
     nt = notes_text(page)
     if nt:
         slide.notes_slide.notes_text_frame.text = nt
+    # ---- dynamic slide number (native a:fld, not a hardcoded literal) ----
+    sn = page.get("slide_number")
+    if sn is None:
+        try:
+            sn = list(prs.slides).index(slide) + 1
+        except ValueError:
+            sn = page.get("page_no")
+    if sn is not None:
+        for ph in slide.placeholders:
+            if ph_type_name(ph) == "SLIDE_NUMBER":
+                try:
+                    set_dynamic_slidenum(ph, int(sn))
+                    rep["fit"]["slidenum_dynamic"] = True
+                except Exception as exc:  # noqa: BLE001
+                    rep["warnings"].append("SLIDENUM_FAILED:%s" % type(exc).__name__)
+                break
     rep["evidence"] = page.get("evidence")
     return rep
 
@@ -656,9 +654,9 @@ def main(argv=None):
                     help="template pptx (new mode) or starting deck (--edit)")
     ap.add_argument("--edit", action="store_true",
                     help="adapt an existing deck in place, preserving untouched slides")
-    ap.add_argument("--cjk-font", default="auto",
-                    help="'auto' (write East-Asian font only if theme lacks a:ea), "
-                         "'none', or an explicit font name")
+    ap.add_argument("--cjk-font", default="none",
+                    help="'none' (default: never write font names — keep theme tokens and "
+                         "record CJK font-substitution risk), or an explicit font name to opt in")
     ap.add_argument("--max-slides", type=int, default=0)
     ap.add_argument("--report", default=None)
     ap.add_argument("--floor-title", type=float, default=DEFAULT_FLOORS["title"])
@@ -693,12 +691,12 @@ def main(argv=None):
     report = {"case_id": outline.get("case_id"), "mode": "edit" if args.edit else "new",
               "template": {}, "adaptations": [], "warnings": [],
               "demotions": [], "figure_status": [], "layout_usage": [],
-              "font_overrides": [], "slides": [], "needs_split_slides": [],
+              "font_overrides": [], "font_risks": [], "slides": [], "needs_split_slides": [],
               "floors_pt": floors,
               "hard_rules": [
                   "slides created via safe_add_slide(layout) — real layout clones",
-                  "no font names / RGB colors written; sizes only, via the ladder "
-                  "(single audited exception: CJK typeface when theme lacks a:ea)",
+                  "no font names / RGB colors written; theme tokens kept even when a:ea "
+                  "is missing (substitution risk recorded, never a hardcoded replacement)",
                   "images aspect-preserved (placeholder center-crop or native fit)",
                   "edit mode never writes untouched slides (verified text-identical)",
               ]}
@@ -706,14 +704,17 @@ def main(argv=None):
     if prs is None:
         from pptx import Presentation
         prs = Presentation()
-    # CJK font decision (audited exception to zero-hardcode)
-    if args.cjk_font == "none":
-        cjk = {"font": None, "count": 0}
-    elif args.cjk_font and args.cjk_font != "auto":
-        cjk = {"font": args.cjk_font, "count": 0}
-    else:
-        cjk = {"font": DEFAULT_CJK_FONT if not theme_has_ea_font(prs) else None,
-               "count": 0}
+    # CJK policy: default is to KEEP theme tokens and never write a font name. When the
+    # template theme declares no <a:ea> font, record the substitution risk (audited), and
+    # verify glyphs in the rendered PNG previews — do NOT hardcode a replacement typeface.
+    cjk = {"font": args.cjk_font if args.cjk_font and args.cjk_font != "none" else None,
+           "count": 0}
+    if not theme_has_ea_font(prs):
+        report["font_risks"].append({
+            "issue": "template theme declares no <a:ea> East-Asian typeface",
+            "policy": "kept theme tokens; no hardcoded font written",
+            "action": "verify CJK/greek/math glyphs in rendered PNG previews",
+        })
     master = prs.slide_masters[0]
     master_styles = master_text_styles(master)
     if args.max_slides:
@@ -792,7 +793,7 @@ def main(argv=None):
     if cjk.get("count"):
         report["font_overrides"].append(
             {"font": cjk["font"], "runs": cjk["count"],
-             "reason": "theme declares no a:ea font; audited CJK typeface written"})
+             "reason": "explicit --cjk-font opt-in (non-default)"})
     report["deck"] = args.out
     report["slide_count"] = len(report["slides"])
     report["status"] = "partial" if (

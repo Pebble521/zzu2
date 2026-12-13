@@ -88,6 +88,20 @@
 - 脚本对未触碰页零写入，`build_report.edit` 给出 edited/added/deleted/untouched 与
   `untouched_mismatches`（逐页文本回读比对，非空即回归 bug，必须处理）。
 
+**迁移模式（`migrate_deck.py`，目标模板 + 起始 deck）**——把起始 deck 内容迁进目标模板：
+- `pages[].source_slide_index`（1 起）：迁移起始 deck 的第 n 页；缺省=该页只用
+  outline 内容建（记警告）。
+- `pages[].title/subtitle/bullets/figures/notes`：**只覆盖你改动的字段**；未写字段
+  保留迁移来的内容。`notes` 为空且起始页有备注时，自动继承起始页备注。
+- 标题/副标题/正文重绑定到目标版式占位符（保留目标 bodyPr/lstStyle 继承主题）；图片/
+  原生表格/图表/自定义形状深拷贝 + 唯一 `p:cNvPr/@id` + 连线/关系重映射 + 等比缩放；
+  页脚/页码留给目标模板。
+- `pages[].slide_number`（可选）：本页页码；缺省按成册顺序。写入原生 `a:fld type=
+  'slidenum'`（动态页码，非硬编码数字），脚本不写任何字体/颜色。
+- `migrate_report.json`：每页 `rebound_title/subtitle/bodies/pictures`、
+  `cloned_shapes`、`source_slide_index`、`target_layout`——「内容来自起始 deck、版式
+  来自目标模板」的对账依据。
+
 ## 2b. build_report.json 关键字段（Step 5 决策输入）
 
 - `slides[i].fit.ratio`：估算文本高 / 可用高；>1.05 即危险。
@@ -98,7 +112,18 @@
 - `demotions` / `figure_status` / `adaptations` / `warnings`：降级、图片、回退与异常留痕。
 - `edit`（仅 `--edit`）：`original_slides` / `edited_slides` / `added_pages` /
   `deleted_slides` / `untouched_slides` / `untouched_mismatches`（必须为空）——保源编辑证据。
-- `font_overrides`：CJK 字体兜底审计（font、runs、reason）；仅当主题缺 `<a:ea>` 时非空。
+- `font_overrides`：仅当显式 `--cjk-font` 时才非空；默认**不写字体名**。
+- `font_risks`：主题缺 `<a:ea>` 时记录替换风险（保留主题 token，不写替换字体，Step 6 核验字形）。
+- `SLIDE_BUDGET_EXCEEDED`（warnings）：页数超预算时**不再降级/追加 backup**——固定页数是硬约束，
+  回 Step 4 精简文字/重排/换版式，绝不增删页。
+
+### verify_outline_report.json（Step 4 画前校验，fail-stop）
+
+`verify_outline.py` 在渲染前硬校验证据完整性，exit 0 = 干净（warn 允许）：
+- `problems`（fail）：evidence 缺 locator / 缺逐字 quote、quote 在材料里逐字找不到、
+  figure 标 available 但图注对不上且文件不存在、备注复读页面、页数超上限；
+- `warns`（合法科学状态）：无 evidence 页、备注为空、标题 >60 字、bullet >90 字、
+  数字/单位在源文中找不到（提示复核是否忠实抄写）。
 
 ## 3. result.json（Step 7 终稿；Step 1 先写全 null 保底版）
 

@@ -15,10 +15,12 @@ import json
 import math
 import re
 import sys
+import uuid
 from lxml import etree
 from pptx import Presentation
 from pptx.enum.shapes import PP_PLACEHOLDER
 from pptx.oxml.ns import qn
+from pptx.oxml.xmlchemy import OxmlElement
 
 EMU_PER_PT = 12700.0
 EMU_PER_IN = 914400.0
@@ -236,11 +238,35 @@ def title_default_size(master_styles):
 _CJK_RE = re.compile(r"[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\u3000-\u303f]")
 
 
+def _char_width_em(ch):
+    """Per-character advance width (em) for CJK+Latin-aware fitting.
+
+    CJK/full-width = 1.0em; Latin/digit/punctuation use tighter advances. This
+    stays an *estimate* — the rendered PDF is the ground truth — but it removes
+    the naive "one CJK ratio for the whole string" bias so mixed Chinese/English
+    bullets fit more predictably."""
+    if _CJK_RE.match(ch):
+        return 1.0
+    if ch in " \t":
+        return 0.30
+    if ch in ".,;:!?'\"()[]{}":
+        return 0.32
+    if ch.isdigit():
+        return 0.56
+    if ch.isupper():
+        return 0.68
+    if ch.islower():
+        return 0.54
+    if ch in "-–—/\\|_=+*@#&":
+        return 0.60
+    return 0.60
+
+
 def _char_width_pt(text, size_pt):
-    n = max(len(text), 1)
-    cjk = len(_CJK_RE.findall(text))
-    ratio = cjk / n
-    return size_pt * (0.98 * ratio + 0.52 * (1 - ratio))
+    if not text:
+        return 0.0
+    total = sum(_char_width_em(ch) for ch in text)
+    return size_pt * total / max(len(text), 1)
 
 
 def estimate_text_height_pt(paras, width_emu, height_emu, master_styles=None):
@@ -408,6 +434,29 @@ def run_size_pt(run):
 def write_json(path, obj):
     with io.open(path, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, ensure_ascii=False, indent=2)
+
+
+def set_dynamic_slidenum(shape, slide_number):
+    """Write a native a:fld type='slidenum' field into a page-number placeholder.
+
+    Keeps page numbers dynamic in PowerPoint (not a hardcoded literal), and
+    writes no font/color overrides, so it still inherits the theme."""
+    if shape is None:
+        return
+    tf = shape.text_frame
+    tf.clear()
+    p = tf.paragraphs[0]
+    p_el = p._p
+    fld = OxmlElement("a:fld")
+    fld.set("id", "{" + str(uuid.uuid5(uuid.NAMESPACE_DNS, "slidenum-%d" % slide_number)).upper() + "}")
+    fld.set("type", "slidenum")
+    rpr = OxmlElement("a:rPr")
+    rpr.set("lang", "en-US")
+    fld.append(rpr)
+    t = OxmlElement("a:t")
+    t.text = str(slide_number)
+    fld.append(t)
+    p_el.append(fld)
 
 
 def para_dicts_from_bullets(bullets, master_styles, sizes=None):

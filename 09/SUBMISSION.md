@@ -30,17 +30,26 @@
    提炼 problem/method/results/limitations（带逐字引文），逐页决定角色与版式候选。
 4. **页级大纲 + 版式指定 + 证据映射**（Agent 亲自）：写 `outline.json`——每页一句
    主张、≤5 条要点、显式版式（从 manifest 抄）、逐字证据（locator + quote +
-   strength 四档）、分离的讲稿、问答预案。
+   strength 四档）、分离的讲稿、问答预案。写完跑 `verify_outline.py` **画前校验
+   fail-stop**：quote 逐字回验、图号回验、数字单位反查源文、备注≠页面文字、主线
+   四段覆盖、页数上限——exit 0 才进入装配，绝不靠编造引文「修复」。
 5. **模板内装配**：`build_deck.py` 用 `safe_add_slide`（partname 碰撞防护）真实克隆
-   版式；**零硬编码字体/RGB**（两处受审计例外：字号阶梯，以及主题缺 `<a:ea>` 时对
-   含 CJK 的 run 补写 CJK 字体，均记录）；容量阶梯（裁剪→缩字号有地板→needs_split）；
+   版式；**零硬编码字体/RGB**（主题缺 `<a:ea>` 时保留主题 token、只记替换风险，不写
+   替换字体）；容量阶梯（裁剪→缩字号有地板→needs_split，**绝不靠增删页解决密度**）；
    图片保纵横比（占位符 center-crop / 自由区域 native fit），缺图标 `[图缺失]` 不造假；
-   **`--edit` 保源编辑**（案例给起始 deck 时按 slide_index/delete_slides 改页/删页/加页，
-   未触碰页零写入并逐页回读核验 unchanged）。
+   **`--edit` 保源编辑**（仅起始 deck、无独立目标模板时按 slide_index/delete_slides
+   改页/删页/加页，未触碰页零写入并逐页回读核验 unchanged）；**`migrate_deck.py` 迁移
+   模式**（目标模板 + 起始 deck 同时给定时）：标题/副标题/正文重绑定到目标版式占位符
+   （保留目标 bodyPr/lstStyle 继承主题），图片/原生表格/图表/自定义形状深拷贝 + 唯一
+   `p:cNvPr/@id` 重赋值 + 连线/关系重映射 + 尺寸变化时等比缩放——「内容来自起始 deck、
+   版式来自目标模板」可逐部件对账。
 6. **渲染 + 整册一致性扫描**：`render_preview.py` 走 soffice→pdftoppm 出 PDF/PNG，
    逐次记录后端失败；`check_deck.py` 全册逐页扫描 overflow / font floor / image
    distortion / font override / color override / missing notes / PDF 页数，每条带
-   fix 指引，error 级必须修。
+   fix 指引，error 级必须修；`audit_delivery.py` **独立重渲染审计**（每页 slide→layout→
+   master→theme 关系逐条解析 + 目标模板 master/layout/theme 部件逐字节比对 + 源文件
+   sha256 重算 + 从最终 pptx 独立重渲染核对 PDF 页数与 PNG 非空白），exit 非 0 即回
+   装配修复。
 7. **契约输出 + 复核**：`check_result.py` 校验 result.json 契约字段齐全、产物路径
    存在；result.json 含 `template_inheritance`（layouts_used / theme_fonts /
    theme_colors / hardcoded_visual_overrides=0 / size_overrides_by_slide）与
