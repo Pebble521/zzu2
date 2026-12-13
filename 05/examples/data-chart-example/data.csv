@@ -1,0 +1,7 @@
+Group,Treatment,Viability_pct,SD,n
+Vehicle,0 uM,100.0,2.1,3
+Vehicle,1 uM,98.4,1.8,3
+Vehicle,10 uM,96.1,2.4,3
+CompoundX,0 uM,99.2,1.9,3
+CompoundX,1 uM,58.2,2.7,3
+CompoundX,10 uM,12.6,1.4,3

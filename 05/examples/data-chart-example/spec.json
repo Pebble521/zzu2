@@ -1,0 +1,13 @@
+{
+  "title": "Compound X reduces cell viability in a dose-dependent manner",
+  "chart": {
+    "id": "chart1",
+    "kind": "bar",
+    "title": "Cell viability after 48 h treatment (% of untreated)",
+    "unit": "%",
+    "y_axis": {"label": "Cell viability", "unit": "%", "baseline": 0},
+    "x_axis": {"label": "Compound X concentration"},
+    "data": {"file": "viability.csv", "x": "Treatment", "y": "Viability_pct",
+             "series": "Group", "error": "SD"}
+  }
+}
