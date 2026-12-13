@@ -1,0 +1,180 @@
+{
+  "title": "Wnt/β-catenin canonical pathway (illustrative example)",
+  "figure_label": "Example",
+  "entities": [
+    {
+      "id": "Wnt",
+      "label": "Wnt",
+      "type": "ligand",
+      "evidence": {
+        "quote": "Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors at the plasma membrane.",
+        "locator": "material.txt line 3",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "Frizzled",
+      "label": "Frizzled",
+      "type": "receptor",
+      "evidence": {
+        "quote": "Frizzled receptors",
+        "locator": "material.txt line 3",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "LRP56",
+      "label": "LRP5/6",
+      "type": "co-receptor",
+      "evidence": {
+        "quote": "LRP5/6 co-receptors",
+        "locator": "material.txt line 3",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "bcat",
+      "label": "β-catenin",
+      "type": "effector",
+      "evidence": {
+        "quote": "beta-catenin is phosphorylated by a destruction complex",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "TCFLEF",
+      "label": "TCF/LEF",
+      "type": "transcription factor",
+      "evidence": {
+        "quote": "TCF/LEF transcription factors",
+        "locator": "material.txt line 9",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "APC",
+      "label": "APC",
+      "type": "scaffold",
+      "evidence": {
+        "quote": "adenomatous polyposis coli (APC)",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "GSK3B",
+      "label": "GSK-3β",
+      "type": "kinase",
+      "evidence": {
+        "quote": "glycogen synthase kinase-3beta (GSK-3beta)",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "Axin",
+      "label": "Axin",
+      "type": "scaffold",
+      "evidence": {
+        "quote": "Axin",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "CK1",
+      "label": "CK1",
+      "type": "kinase",
+      "evidence": {
+        "quote": "casein kinase 1 (CK1)",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "from": "Wnt",
+      "to": "Frizzled",
+      "type": "binds",
+      "direction": "A_to_B",
+      "label": "",
+      "direct": true,
+      "evidence": {
+        "quote": "Wnt ligands bind to Frizzled receptors",
+        "locator": "material.txt line 3",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "r2",
+      "from": "Wnt",
+      "to": "LRP56",
+      "type": "binds",
+      "direction": "A_to_B",
+      "label": "",
+      "direct": true,
+      "evidence": {
+        "quote": "Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors",
+        "locator": "material.txt line 3",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "r3",
+      "from": "destruction_complex",
+      "to": "bcat",
+      "type": "modifies",
+      "direction": "A_to_B",
+      "label": "P",
+      "direct": true,
+      "evidence": {
+        "quote": "beta-catenin is phosphorylated by a destruction complex",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "r4",
+      "from": "Wnt",
+      "to": "destruction_complex",
+      "type": "inhibits",
+      "direction": "A_to_B",
+      "label": "",
+      "direct": true,
+      "evidence": {
+        "quote": "Wnt binding inhibits the destruction complex",
+        "locator": "material.txt line 7",
+        "source": "illustrative example (not a formal case)"
+      }
+    },
+    {
+      "id": "r5",
+      "from": "bcat",
+      "to": "TCFLEF",
+      "type": "activates",
+      "direction": "A_to_B",
+      "label": "",
+      "direct": true,
+      "evidence": {
+        "quote": "beta-catenin activates TCF/LEF transcription factors",
+        "locator": "material.txt line 9",
+        "source": "illustrative example (not a formal case)"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "destruction_complex",
+      "label": "destruction complex",
+      "members": ["APC", "GSK3B", "Axin", "CK1"],
+      "evidence": {
+        "quote": "a destruction complex consisting of adenomatous polyposis coli (APC), glycogen synthase kinase-3beta (GSK-3beta), Axin, and casein kinase 1 (CK1)",
+        "locator": "material.txt line 5",
+        "source": "illustrative example (not a formal case)"
+      }
+    }
+  ]
+}

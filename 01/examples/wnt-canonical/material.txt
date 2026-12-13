@@ -1,0 +1,9 @@
+Background
+
+Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors at the plasma membrane.
+
+In the absence of Wnt, beta-catenin is phosphorylated by a destruction complex consisting of adenomatous polyposis coli (APC), glycogen synthase kinase-3beta (GSK-3beta), Axin, and casein kinase 1 (CK1).
+
+Wnt binding inhibits the destruction complex, allowing beta-catenin to accumulate and translocate to the nucleus.
+
+In the nucleus, beta-catenin activates TCF/LEF transcription factors.
