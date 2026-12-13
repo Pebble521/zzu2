@@ -1,8 +1,0 @@
-{
-  "entries": [
-    {"category": "Control", "color": "#dbeafe", "marker": "circle"},
-    {"category": "Drug A",  "color": "#dcfce7", "marker": "circle"},
-    {"category": "Drug B",  "color": "#fef9c3", "marker": "circle"},
-    {"category": "Placebo", "color": "#fee2e2", "marker": "circle"}
-  ]
-}
