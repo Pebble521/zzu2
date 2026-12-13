@@ -1,0 +1,46 @@
+{
+  "title": "技术路线示意图（示意，非正式案例）",
+  "figure_label": "Example",
+  "entities": [
+    {"id": "step11", "label": "1.1 前驱体合成", "type": "step",
+     "evidence": {"quote": "步骤 1.1 前驱体合成", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "step12", "label": "1.2 前驱体表征", "type": "step",
+     "evidence": {"quote": "步骤 1.2 前驱体表征", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "M1", "label": "里程碑 M1：前驱体达标", "type": "milestone",
+     "evidence": {"quote": "里程碑 M1：前驱体达标", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "step21", "label": "2.1 薄膜沉积", "type": "step",
+     "evidence": {"quote": "步骤 2.1 薄膜沉积", "locator": "material.txt line 7", "source": "illustrative example (not a formal case)"}},
+    {"id": "step22", "label": "2.2 器件封装", "type": "step",
+     "evidence": {"quote": "步骤 2.2 器件封装", "locator": "material.txt line 7", "source": "illustrative example (not a formal case)"}},
+    {"id": "step31", "label": "3.1 效率测试", "type": "step",
+     "evidence": {"quote": "步骤 3.1 效率测试", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}},
+    {"id": "step32", "label": "3.2 稳定性测试", "type": "step",
+     "evidence": {"quote": "步骤 3.2 稳定性测试", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}},
+    {"id": "M2", "label": "里程碑 M2：达到指标", "type": "milestone",
+     "evidence": {"quote": "里程碑 M2：达到指标", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}}
+  ],
+  "relations": [
+    {"id": "r1", "from": "step11", "to": "step12", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "步骤 1.1 前驱体合成。步骤 1.2 前驱体表征", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "r2", "from": "step12", "to": "M1", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "步骤 1.2 前驱体表征。里程碑 M1：前驱体达标", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "r3", "from": "step21", "to": "step22", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "步骤 2.1 薄膜沉积。步骤 2.2 器件封装", "locator": "material.txt line 7", "source": "illustrative example (not a formal case)"}},
+    {"id": "r4", "from": "step31", "to": "step32", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "步骤 3.1 效率测试。步骤 3.2 稳定性测试", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}},
+    {"id": "r5", "from": "step32", "to": "M2", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "步骤 3.2 稳定性测试。里程碑 M2：达到指标", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}},
+    {"id": "r6", "from": "phase1", "to": "phase2", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "阶段一完成后进入阶段二", "locator": "material.txt line 11", "source": "illustrative example (not a formal case)"}},
+    {"id": "r7", "from": "phase2", "to": "phase3", "type": "precedes", "direction": "A_to_B", "label": "", "direct": true,
+     "evidence": {"quote": "阶段二完成后进入阶段三", "locator": "material.txt line 11", "source": "illustrative example (not a formal case)"}}
+  ],
+  "groups": [
+    {"id": "phase1", "label": "阶段一：材料制备", "members": ["step11", "step12", "M1"],
+     "evidence": {"quote": "阶段一：材料制备。步骤 1.1 前驱体合成。步骤 1.2 前驱体表征。里程碑 M1：前驱体达标。", "locator": "material.txt line 5", "source": "illustrative example (not a formal case)"}},
+    {"id": "phase2", "label": "阶段二：器件组装", "members": ["step21", "step22"],
+     "evidence": {"quote": "阶段二：器件组装。步骤 2.1 薄膜沉积。步骤 2.2 器件封装。", "locator": "material.txt line 7", "source": "illustrative example (not a formal case)"}},
+    {"id": "phase3", "label": "阶段三：性能验证", "members": ["step31", "step32", "M2"],
+     "evidence": {"quote": "阶段三：性能验证。步骤 3.1 效率测试。步骤 3.2 稳定性测试。里程碑 M2：达到指标。", "locator": "material.txt line 9", "source": "illustrative example (not a formal case)"}}
+  ]
+}

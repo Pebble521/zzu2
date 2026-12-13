@@ -1,0 +1,112 @@
+{
+  "title": "GFX signaling with expression-encoded node size",
+  "figure_label": "Example (illustrative, not an official case)",
+  "compartments": [
+    {"id": "extracellular", "label": "Extracellular"},
+    {"id": "plasma_membrane", "label": "Plasma membrane", "membrane": true},
+    {"id": "cytoplasm", "label": "Cytoplasm"},
+    {"id": "nucleus", "label": "Nucleus"}
+  ],
+  "size_encoding": {
+    "field": "mRNA expression",
+    "unit": "FPKM",
+    "scale": "area",
+    "meaning": "node area ∝ mRNA expression (FPKM)"
+  },
+  "entities": [
+    {
+      "id": "GFX",
+      "label": "GFX",
+      "type": "growth_factor",
+      "compartment": "extracellular",
+      "size_value": 2.1,
+      "evidence": {"quote": "生长因子 GFX 在细胞外", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "RX1",
+      "label": "RX1",
+      "type": "receptor",
+      "compartment": "plasma_membrane",
+      "size_value": 8.4,
+      "color": "#dbeafe",
+      "evidence": {"quote": "受体 RX1", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "K2",
+      "label": "K2",
+      "type": "kinase",
+      "compartment": "cytoplasm",
+      "size_value": 15.9,
+      "color": "#fee2e2",
+      "evidence": {"quote": "胞质激酶 K2", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "TFX",
+      "label": "TFX",
+      "type": "transcription_factor",
+      "compartment": "nucleus",
+      "size_value": 6.2,
+      "color": "#dbeafe",
+      "evidence": {"quote": "转录因子 TFX", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "TG1",
+      "label": "TG1",
+      "type": "gene",
+      "compartment": "nucleus",
+      "size_value": 31.7,
+      "color": "#fee2e2",
+      "evidence": {"quote": "靶基因 TG1", "locator": "material.txt §2", "source": "example"}
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "from": "GFX",
+      "to": "RX1",
+      "type": "binds",
+      "direction": "A_to_B",
+      "evidence": {"quote": "GFX binds RX1 on the plasma membrane", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "r2",
+      "from": "RX1",
+      "to": "K2",
+      "type": "activates",
+      "direction": "A_to_B",
+      "stroke_width": 3.0,
+      "evidence": {"quote": "RX1 phosphorylates K2", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "r3",
+      "from": "K2",
+      "to": "TFX",
+      "type": "modifies",
+      "direction": "A_to_B",
+      "label": "P",
+      "evidence": {"quote": "phosphorylated K2 translocates to the nucleus and phosphorylates TFX", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "r4",
+      "from": "TFX",
+      "to": "TG1",
+      "type": "activates",
+      "direction": "A_to_B",
+      "evidence": {"quote": "TFX activates transcription of TG1", "locator": "material.txt §2", "source": "example"}
+    },
+    {
+      "id": "r5",
+      "from": "TG1",
+      "to": "K2",
+      "type": "inhibits",
+      "direction": "A_to_B",
+      "evidence": {"quote": "the TG1 product feeds back to inhibit K2 activity", "locator": "material.txt §2", "source": "example"}
+    }
+  ],
+  "legend_extra": [
+    {"key": "node size", "meaning": "mRNA expression (FPKM), area-proportional"},
+    {"key": "node color", "color": "#fee2e2", "meaning": "up-regulated (red)"},
+    {"key": "node color", "color": "#dbeafe", "meaning": "down-regulated (blue)"},
+    {"key": "line width", "meaning": "effect strength / confidence"}
+  ]
+}
