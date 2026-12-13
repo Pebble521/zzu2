@@ -124,6 +124,15 @@
       }
     ]
   },
+  "editorial_decisions": [
+    {"item": "HX-9 在 MDA-MB-231 中的 IC50 为 1.2 μM，对正常 MCF-10A 为 18.5 μM，具选择性。", "decision": "included", "reason": "答辩主结论：选择性窗口是创新点"},
+    {"item": "HX-9 使 MDA-MB-231 肿瘤球体形成率从 58.7% 降至 12.4%（P < 0.01）。", "decision": "included", "reason": "3D 功能验证，支撑选择性"},
+    {"item": "HX-9 使 HIF-1α 半衰期由 42 min 缩短至 18 min，且可被 MG132 逆转。", "decision": "included", "reason": "机制证据：降解是核心创新"},
+    {"item": "HX-9 通过促进 HIF-1α 蛋白酶体降解抑制 TNBC 增殖，是新的候选分子。", "decision": "included", "reason": "结论页：机制 + 候选价值，收束主线"},
+    {"item": "MCF-7 肿瘤球体形成率数据", "decision": "excluded", "reason": "次要细胞系，放入 Table 1 与备答，不上主图"},
+    {"item": "western blot 具体抗体与条带条件", "decision": "excluded", "reason": "方法细节，转入备注备答"},
+    {"item": "引言中 HIF-1α 通路的背景细节", "decision": "excluded", "reason": "听众为领域专家，background_ratio=low"}
+  ],
   "slides": [
     {
       "id": "s01",

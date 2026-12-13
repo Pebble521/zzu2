@@ -90,12 +90,29 @@ def main(argv=None):
             steps.append({"step": "make_deck", "exit": code})
             deck_ok = code == 0 and pptx.exists() and pptx.stat().st_size > 0
 
-            ok = verify_fail == 0 and deck_ok
+            # post-render structural audit on the real pptx
+            deckcheck_ok = False
+            deckcheck_hard = 0
+            if deck_ok:
+                code, txt = run([py, str(scripts / "deckcheck.py"), str(pptx),
+                                 str(tmp)])
+                steps.append({"step": "deckcheck", "exit": code})
+                deckcheck_ok = code == 0
+                try:
+                    audit = json.loads((tmp / "deck-audit.json")
+                                       .read_text(encoding="utf-8"))
+                    deckcheck_hard = len(audit.get("hard_defects", []))
+                except Exception:  # noqa: BLE001
+                    pass
+
+            ok = verify_fail == 0 and deck_ok and deckcheck_ok
             all_ok = all_ok and ok
             report["results"].append({
                 "example": label, "verify_fail": verify_fail,
                 "verify_warn": verify_warn,
                 "deck_produced": deck_ok,
+                "deckcheck_ok": deckcheck_ok,
+                "deckcheck_hard": deckcheck_hard,
                 "status": "pass" if ok else "fail",
                 "steps": steps,
             })
@@ -105,14 +122,16 @@ def main(argv=None):
             Path(args.out).write_text(json.dumps(report, ensure_ascii=False,
                                                  indent=2), encoding="utf-8")
 
-        print(f"{'example':16} {'verify_fail':>11} {'warn':>5} {'deck':>6}  status")
+        print(f"{'example':16} {'verify_fail':>11} {'warn':>5} {'deck':>6} "
+              f"{'audit':>6}  status")
         for r in report["results"]:
             if r["status"] == "missing":
-                print(f"{r['example']:16} {'-':>11} {'-':>5} {'-':>6}  MISSING")
+                print(f"{r['example']:16} {'-':>11} {'-':>5} {'-':>6} "
+                      f"{'-':>6}  MISSING")
             else:
                 print(f"{r['example']:16} {r['verify_fail']:>11} "
-                      f"{r['verify_warn']:>5} {str(r['deck_produced']):>6}  "
-                      f"{r['status'].upper()}")
+                      f"{r['verify_warn']:>5} {str(r['deck_produced']):>6} "
+                      f"{str(r['deckcheck_ok']):>6}  {r['status'].upper()}")
         print(f"\noverall: {report['overall'].upper()}")
         if args.out:
             print(f"report: {args.out}")

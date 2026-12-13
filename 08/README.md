@@ -48,8 +48,18 @@ Q&A preparation. This skill makes those failures structurally hard to ship:
   including the mapped Q&A.
 - **Rendered previews** — `export_deck.py` renders PDF + per-page PNGs via
   LibreOffice headless → pdftoppm, recording every backend failure.
-- **Golden self-test** — `self_test.py` runs the bundled example end-to-end as
-  the reusable regression baseline / gain-verifiability evidence.
+- **Post-render structural audit** — `deckcheck.py` reads the real `.pptx` and
+  flags shapes outside the canvas, type below 8 pt, pictures stretched >5% from
+  their native aspect ratio, missing title slots and missing page numbers,
+  together with master/layout counts. A hard defect must be fixed before
+  delivery, so layout and template problems never ship silently.
+- **Editorial decisions** — `deck.json` records which claims/evidence were
+  `included` and which were `excluded` and why; `verify_deck.py` checks that
+  every content slide's claim traces to an `included` decision and that at
+  least one `excluded` item is recorded (the取舍 stays reviewable).
+- **Golden self-test** — `self_test.py` runs the bundled example end-to-end
+  (parse → verify → build → deckcheck) as the reusable regression baseline /
+  gain-verifiability evidence.
 
 ## Layout
 
@@ -61,7 +71,8 @@ scripts/
   init_result.py              # contract-shaped result.json scaffold (floor deliverable)
   verify_deck.py              # pre-render evidence/audience/Q&A fail-stop
   make_deck.py                # deck.json -> editable PPTX (python-pptx)
-  export_deck.py              # PPTX -> PDF + PNG previews
+  export_deck.py              # PPTX -> PDF + PNG previews (soffice / office-renderer)
+  deckcheck.py                # post-render structural audit of the real .pptx
   check_result.py             # result.json vs. case output_contract
   self_test.py                # golden end-to-end self-test
   check_env.py                # runtime environment report

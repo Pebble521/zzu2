@@ -118,6 +118,22 @@ deck.json 生成，不手写 OOXML；deck.json 同时是页级证据映射与问
 - `on_stage: true` 表示主动在台上讲；`false` 表示作为被追问时的备用（不放正文页，
   写进 notes 备答或 appendix 备用页）。这是「台上 vs 答问备用」的显式取舍。
 
+## editorial_decisions（编辑取舍）
+
+把「哪些内容上页、哪些砍掉」显式记下来，使从材料到成稿的取舍可被复核：
+
+```json
+"editorial_decisions": [
+  {"item": "被保留/被砍掉的主张或证据（可引用 claim 文本）",
+   "decision": "included | excluded",
+   "reason": "取舍理由（听众/时长/证据强度/次要性）"}
+]
+```
+
+- `included`：本页/主线采用的内容；`excluded`：主动砍掉的内容（连同理由）。
+- 至少要有**一条 excluded**——只记录"留了什么"而不记"砍了什么"不是编辑判断。
+- 每条 slides 的主张应能追溯到一条 `included` 决策（`verify_deck` 做正向覆盖检查）。
+
 ## slides（页级结构）
 
 ```json

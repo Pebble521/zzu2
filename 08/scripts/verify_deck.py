@@ -230,6 +230,63 @@ def _check_timing(deck, slides, warns):
                      f"budget {usable}s by >15%")
 
 
+def _visible_text(slide):
+    return _norm(" ".join([slide.get("title", ""), slide.get("claim", "")] +
+                          list(slide.get("bullets", []) or [])))
+
+
+def check_key_number_coverage(deck, slides, warns):
+    """A key result's number must appear on some slide's visible text."""
+    narrative = deck.get("narrative", {})
+    visible = [_visible_text(s) for s in slides]
+    joined = " ".join(visible)
+    for kr in narrative.get("key_results", []) or []:
+        value = _norm(str(kr.get("value", "")))
+        claim = _norm(kr.get("claim", ""))
+        if not value:
+            continue
+        if value not in joined and value not in claim:
+            warns.append(f"key_result {claim[:40]!r} value {value!r} does not "
+                         f"appear on any slide's visible text")
+
+
+def check_editorial_decisions(deck, slides, problems, warns):
+    """Every slide claim/evidence should trace to an explicit editorial
+    decision (included) with a reason; exclusions should also be recorded."""
+    decisions = deck.get("editorial_decisions", []) or []
+    if not decisions:
+        warns.append("editorial_decisions missing: record which claims were "
+                     "included/excluded and why (the取舍 that makes the deck "
+                     "reviewable)")
+        return
+    included = set()
+    excluded = []
+    for d in decisions:
+        ref = _norm(d.get("item") or d.get("claim_id") or d.get("evidence") or "")
+        if not ref:
+            continue
+        if d.get("decision") in ("included", "include"):
+            included.add(ref)
+        else:
+            excluded.append(ref)
+    # forward coverage: a CONTENT slide claim (results/discussion/conclusion)
+    # not marked included is a review gap; structural pages are implied by the
+    # narrative and need no editorial decision
+    CONTENT_SECTIONS = {"results", "discussion", "conclusion"}
+    for s in slides:
+        if s.get("section") not in CONTENT_SECTIONS:
+            continue
+        claim = _norm(s.get("claim", ""))
+        if claim and claim not in included:
+            # allow substring match on the claim id / first words
+            if not any(claim[:30] in r or r in claim for r in included):
+                warns.append(f"slide claim {claim[:40]!r} has no explicit "
+                             f"'included' editorial decision")
+    if not excluded:
+        warns.append("editorial_decisions has no excluded items: record what "
+                     "was dropped and why (not just what was kept)")
+
+
 def check_deck(deck, corpus, limit=None):
     problems = []
     warns = []
@@ -359,6 +416,10 @@ def check_deck(deck, corpus, limit=None):
         for token in audit_numbers(claim + " " + " ".join(bullets), corpus):
             warns.append(f"{sid}: number/unit {token!r} not found in material "
                          f"(verify it is a faithful copy, not fabricated)")
+
+    # key numbers must be visible; editorial取舍 must be recorded
+    check_key_number_coverage(deck, slides, warns)
+    check_editorial_decisions(deck, slides, problems, warns)
 
     return problems, warns
 

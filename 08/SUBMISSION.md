@@ -26,22 +26,26 @@
 3. **报告目标 + 听众画像**（先于主线）：Agent 写 `meta.report_goal`（可检验
    目标）与 `meta.audience`（prior_knowledge → background_ratio /
    terminology_scope / evidence_depth 三字段联动），据此决定取舍。
-4. **主线 + 时长算术 + 页级结构 + 问答准备**：Agent 写 `narrative`（问题/缺口/
-    方法/关键结果/结论/局限，带 `strength`）+ 每页 `time_seconds`（加总须接近
-    `时长×60−60`）+ `qna`（预判 mechanism/data/control/limitation/method 追问，
-    建议 ≥3 条且 ≥3 类，必含混杂变量与泛化性两个敌意追问）+ `slides[]`（每页
-    一句 `claim` + `strength`、行动式标题、短语 `bullets`、对上真图真表的
-    `figure_refs`、分离的 `speaker_notes`、逐字 `evidence.quote` + locator、`qa`
-    关联）。
+4. **主线 + 时长算术 + 页级结构 + 问答 + 编辑取舍**：Agent 写 `narrative`（问题/
+   缺口/方法/关键结果/结论/局限，带 `strength`）+ 每页 `time_seconds`（加总须接近
+   `时长×60−60`）+ `qna`（预判 mechanism/data/control/limitation/method 追问，
+   建议 ≥3 条且 ≥3 类，必含混杂变量与泛化性两个敌意追问）+ `slides[]`（每页
+   一句 `claim` + `strength`、行动式标题、短语 `bullets`、对上真图真表的
+   `figure_refs`、分离的 `speaker_notes`、逐字 `evidence.quote` + locator、`qa`
+   关联）+ `editorial_decisions`（included/excluded 各列 + 理由，至少一条 excluded，
+   使「从材料到成稿的取舍」可复核）。
 5. **画前门禁（分级）**：`verify_deck.py` **fail** 强制「图表编号对上真图真表、
-    证据引文逐字匹配、备注 ≠ 页面文字、主线四段覆盖、证据强度合法、页数上限」；
-    **warn** 提示「报告目标/听众画像偏薄、问答 <3 条或 <3 类、时长加总偏离、
-    裸章节词标题」，不阻断交付但带进 result.json。
+   证据引文逐字匹配、备注 ≠ 页面文字、主线四段覆盖、证据强度合法、页数上限」；
+   **warn** 提示「报告目标/听众画像偏薄、问答 <3 条或 <3 类、时长加总偏离、
+   裸章节词标题、编辑取舍缺失、关键数字未出现在页可见文本」，不阻断交付但带进
+   result.json。
 6. **模板合规渲染**：`make_deck.py` 用 `--template`（套母版/主题）或
    `--adapt`（清空重填起始 deck、保留母版/配色/页脚）生成可编辑 PPTX，标题页
    含报告目标/听众，正文页带证据脚注与 notesSlide 讲稿（含备答与关联追问）。
-7. **导出预览**：`export_deck.py` 走 soffice → pdftoppm 出 PDF + 每页 PNG，
-   逐次记录后端失败。
+7. **导出预览 + 成品结构审计**：`export_deck.py` 优先平台 office-renderer、
+   回退 soffice → pdftoppm 出 PDF + 每页 PNG，逐次记录后端失败；`deckcheck.py`
+   读真实 PPTX 检查画布溢出、字号 <8 pt、图片拉伸 >5%、标题槽、页码、母版/
+   版式继承，硬缺陷必须修，产出 `deck-audit.json` 作为导出链路可复核证据。
 8. **契约复核**：`check_result.py` 校验 result.json 契约字段齐全、产物路径
    存在。
 

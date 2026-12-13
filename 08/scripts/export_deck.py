@@ -21,6 +21,31 @@ def which(name):
     return shutil.which(name)
 
 
+SOFFICE_CANDIDATES = [
+    "soffice", "libreoffice",
+    r"C:\Program Files\LibreOffice\program\soffice.exe",
+    r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+    "/usr/bin/soffice", "/opt/libreoffice/program/soffice",
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+]
+
+
+def find_soffice():
+    import glob as _glob
+    for cand in SOFFICE_CANDIDATES:
+        try:
+            p = shutil.which(cand) or (cand if Path(cand).is_file() else None)
+        except OSError:
+            p = None
+        if p:
+            return p
+    for pat in (r"C:\Program Files*\LibreOffice*\program\soffice.exe",):
+        hits = _glob.glob(pat)
+        if hits:
+            return hits[0]
+    return None
+
+
 def run(cmd, timeout=300):
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=timeout)
@@ -30,11 +55,27 @@ def run(cmd, timeout=300):
         return None, "", str(exc)
 
 
+def _renderer_cli_convert(pptx, outdir):
+    """Try a platform `office-renderer` CLI if one exists."""
+    tool = which("office-renderer") or which("office_renderer")
+    if not tool:
+        return None, None, "no office-renderer CLI on PATH"
+    rc, out, err = run([tool, str(pptx), str(outdir)])
+    pdf = Path(outdir) / (Path(pptx).stem + ".pdf")
+    if pdf.exists() and pdf.stat().st_size > 0:
+        return pdf, "office-renderer", None
+    return None, "office-renderer", f"office-renderer exit {rc}: {err[:300]}"
+
+
 def pptx_to_pdf(pptx, outdir):
     """Return (pdf_path or None, backend, error)."""
-    soffice = which("soffice") or which("libreoffice")
+    pdf, backend, err = _renderer_cli_convert(pptx, outdir)
+    if pdf is not None:
+        return pdf, backend, None
+    soffice = find_soffice()
     if not soffice:
-        return None, None, "no soffice/libreoffice on PATH"
+        return None, None, ("no soffice/libreoffice on PATH and no "
+                            "office-renderer CLI (tried renderer first)")
     rc, _, err = run([soffice, "--headless", "--convert-to", "pdf",
                       "--outdir", str(outdir), str(pptx)])
     pdf = Path(outdir) / (Path(pptx).stem + ".pdf")

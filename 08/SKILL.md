@@ -45,10 +45,10 @@ description: Organize a paper or research material into an audience- and time-ap
 - [ ] Step 1 读输入 + 亲笔保底 result.json
 - [ ] Step 2 解析材料（脚本）
 - [ ] Step 3 报告目标 + 听众画像（Agent 亲自）
-- [ ] Step 4 主线 + 页级结构 + 问答准备（Agent 亲自）
+- [ ] Step 4 主线 + 时长 + 页级结构 + 问答 + 编辑取舍（Agent 亲自）
 - [ ] Step 5 deck.json + 画前校验
 - [ ] Step 6 渲染可编辑 PPTX
-- [ ] Step 7 回读核对 + 导出预览
+- [ ] Step 7 导出预览 + 成品结构审计（deckcheck）+ 回读
 - [ ] Step 8 契约输出 + 校验
 ```
 
@@ -123,6 +123,10 @@ python /skills/weekly-skill/scripts/parse_sources.py --input <材料文件或目
   （证据强度）、`time_seconds`、`bullets`（短语）、`figure_refs`/`table_refs`
   （对上真图真表 + `kind` + 图注逐字）、`speaker_notes`（过渡/强调/备答）、`qa`
   （本页关联的追问 id）、`evidence`（locator + 逐字 quote + strength）。
+- **editorial_decisions（编辑取舍）**：记「哪些内容上页、哪些砍掉 + 理由」，
+  `included`/`excluded` 各列，至少一条 `excluded`；每条 slides 主张须能追溯到
+  一条 `included` 决策（结构见 `references/deck-schema.md`）。这是「取舍可复核」
+  的显式证据。
 
 硬 case 规则（照做）：
 
@@ -154,10 +158,11 @@ python /skills/weekly-skill/scripts/verify_deck.py /app/work/deck.json \
   --out /app/work/verify_report.json
 ```
 
-核心检查：报告目标/听众画像存在、一页一主张（claim 非空、多句 warn）、长度上限、
-figure/table ref 对真图真表、evidence 引文逐字匹配、备注 ≠ 页面文字、数值带单位
-反查、主线四段覆盖、问答 ≥ 3 条且覆盖 ≥ 3 类、证据强度合法、页数上限。
-exit 0 = 干净（warn 允许）。
+核心检查（fail 必须修，warn 合法但带进 result.json）：主线四段、一页一主张、
+长度上限、figure/table ref 对真图真表、evidence 引文逐字匹配、备注 ≠ 页面文字、
+数值带单位反查、**关键数字必须出现在某页可见文本**、**编辑取舍（included/
+excluded）**、时长加总、行动式标题、问答建议 ≥3 条 ≥3 类、证据强度合法、页数
+上限。exit 0 = 干净（warn 允许）。
 
 失败处置：砍掉无引文的主张/引用或补上引文；**绝不靠编造「修复」**。材料自相
 矛盾 → 保引文更强/更具体的那版，双方进 `uncertainty`。
@@ -180,21 +185,35 @@ CJK 字体时按 template-compliance.md 设置。
 `deck.md`（deck 的可读渲染）作为可编辑中间件，`render_record` 里 `pptx=null`
 + 原因、`status: "partial"`，不冒充已出 pptx。
 
-## Step 7 — 回读核对 + 导出预览
+## Step 7 — 回读核对 + 导出预览 + 成品结构审计
 
-```bash
-python /skills/weekly-skill/scripts/export_deck.py /app/output/deck.pptx \
-  -o /app/output --report /app/work/export_report.json
-```
+1. **导出预览**：若环境提供平台 `office-renderer` 工具，优先用它把 PPTX 渲染成
+   PDF（工具接口调用）；否则跑脚本（脚本会先试 `office-renderer` CLI，再回退
+   LibreOffice/soffice → pdftoppm 出每页 PNG）：
 
-链：pptx →（LibreOffice headless 或平台 office-renderer）→ PDF →（pdftoppm）→
-每页 PNG。**每次后端失败都记入报告**（缺 soffice/pdftoppm、坏 PDF 头等），绝不
-跳过。把 `deck.json` 与 `deck.pptx` 一起留在 `/app/output` 作为可编辑主源与机读
-证据映射；PDF/PNG 即渲染预览。
+   ```bash
+   python /skills/weekly-skill/scripts/export_deck.py /app/output/deck.pptx \
+     -o /app/output --report /app/work/export_report.json
+   ```
 
-回读核对（人工/Agent 抽查 3 页）：PPTX 打开后每页 title/bullets/脚注与
-deck.json 一致吗？notesSlide 有讲稿且 ≠ 页面文字吗？图/表编号对得上论文吗？
-字体有中文变方框风险吗？任何一条否 → 回 Step 4/5/6 修。
+   渲染前用 `font-discovery` 查可用的中文字体，中文内容缺 CJK 字体就换字体再导，
+   不带着「变方框」风险交付。**每次后端失败都记入报告**（缺 soffice/pdftoppm、
+   坏 PDF 头等），绝不静默跳过。
+
+2. **成品结构审计（读真实 PPTX，不是预览图）**：
+
+   ```bash
+   python /skills/weekly-skill/scripts/deckcheck.py /app/output/deck.pptx \
+     /app/output
+   ```
+
+   检查：画布溢出（形状跑出页面）、字号 < 8 pt、图片拉伸 > 5%（长宽比失真）、
+   标题占位符、页码、母版/版式计数（模板继承）。**硬缺陷必须修**（回 Step 6），
+   软警告带进 result.json。产出 `deck-audit.json` 作为「导出链路可复核」的证据。
+
+3. **回读核对（抽查 3 页）**：PPTX 每页 title/bullets/脚注与 deck.json 一致吗？
+   notesSlide 有讲稿且 ≠ 页面文字吗？图/表编号对得上论文吗？任何一条否 → 回
+   对应 Step 修。
 
 ## Step 8 — 契约输出与复核
 
@@ -227,6 +246,10 @@ deck.json 一致吗？notesSlide 有讲稿且 ≠ 页面文字吗？图/表编�
 | 问答不足 3 条/3 类 | verify `qna` warn | 建议补机制/数据/对照/局限/方法追问 |
 | 时长加总偏离 | verify `time` warn | 调整每页 time_seconds 或并页/拆页 |
 | 裸章节词标题 | verify action-title warn | 改成含发现的完整句 |
+| 编辑取舍缺失 | verify `editorial_decisions` warn | 补 included/excluded + 理由 |
+| 关键数字未上页 | verify key-number warn | 把数字写进该页可见文本 |
+| 画布溢出/字号<8pt/图片拉伸 | deckcheck hard | 修排版：缩框、提字号、还原长宽比 |
+| 标题槽/页码缺失 | deckcheck warn | 补标题占位符与页码 |
 | 主张引不出引文 | verify `evidence quote not found` | 砍掉或找到引文；绝不无引文写 |
 | 图/表引用对不上 | verify `ref not found` | 改对编号或 `kind: "none"` + uncertainty |
 | 示意图当数据 | 抽取判断 | `kind` 改 `schematic/conceptual` |
