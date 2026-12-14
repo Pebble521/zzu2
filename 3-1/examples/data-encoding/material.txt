@@ -1,0 +1,15 @@
+# (示例材料，非正式案例；synthetic illustrative material, not a real case)
+
+## 示例机制：外源生长因子信号通路（带表达量数据编码）
+
+生长因子 GFX 在细胞外结合受体 RX1（"GFX binds RX1 on the plasma membrane"）。
+受体激活后募集并磷酸化胞质激酶 K2（"RX1 phosphorylates K2"）。磷酸化的 K2 进入
+细胞核并磷酸化转录因子 TFX（"phosphorylated K2 translocates to the nucleus and
+phosphorylates TFX"）。TFX 激活靶基因 TG1 的转录（"TFX activates transcription of
+TG1"）。TG1 编码的负反馈蛋白反馈抑制 K2 活性（"the TG1 product feeds back to inhibit
+K2 activity"）。
+
+各节点 mRNA 表达量（FPKM）如下表（仅供图面大小编码使用，非统计结论）：
+GFX=2.1；RX1=8.4；K2=15.9；TFX=6.2；TG1=31.7。
+
+上调节点用红色（up），下调节点用蓝色（down），其余用灰色。
