@@ -1,0 +1,123 @@
+{
+  "case_id": "example-minimal",
+  "deck": {
+    "title": "单层范德华磁体中的层分辨自旋波谱",
+    "audience": "组会",
+    "duration_minutes": 5,
+    "slide_budget": "5 页",
+    "language": "中文为主，术语保留英文"
+  },
+  "scenario": "group_meeting",
+  "goal": "让同门听懂二维极限下长程磁序仍有实验证据、方法怎么做、关键数字是什么",
+  "audience_prior": "同门熟悉二维材料与磁学基础，但不熟悉自旋波谱测量细节",
+  "narrative": {
+    "problem": {
+      "claim": "单层二维磁体是否保持长程磁序，缺乏直接的层分辨自旋波证据。",
+      "quote": "二维磁体是否保持长程磁序，是基础物理的核心问题。",
+      "locator": "paper.txt 引言与问题"
+    },
+    "method": {
+      "claim": "用 4.2 K 自旋极化扫描隧道显微镜激发并探测单层 CrI3 的自旋波色散。",
+      "quote": "我们使用自旋极化扫描隧道显微镜在 4.2 K 下测量单层 CrI3 的自旋波。",
+      "locator": "paper.txt 方法"
+    },
+    "results": {
+      "claim": "观测到光学支自旋波，交换刚度 J = 2.1 ± 0.2 meV，长程磁序在二维极限下稳定。",
+      "quote": "拟合交换刚度 J = 2.1 ± 0.2 meV。",
+      "locator": "paper.txt 结果"
+    },
+    "limitations": {
+      "claim": "仅 4.2 K 单温度，未测磁场角度依赖，边界效应未完全排除。",
+      "quote": "当前测量限于 4.2 K 单一温度；未测量磁场角度依赖。",
+      "locator": "paper.txt 局限"
+    }
+  },
+  "pages": [
+    {
+      "page_no": 1,
+      "type": "title",
+      "priority": "P0",
+      "time_seconds": 20,
+      "title": "单层范德华磁体中的层分辨自旋波谱",
+      "subtitle": "组会汇报 · 示例",
+      "bullets": [],
+      "evidence": [
+        {"locator": "paper.txt 标题", "quote": "Layer-Resolved Spin-Wave Spectroscopy in a Monolayer van der Waals Magnet", "strength": "direct"}
+      ],
+      "notes": "开场：今天讲单层 CrI3 的自旋波测量，核心结论是二维极限下长程磁序仍有直接实验证据。",
+      "qa": []
+    },
+    {
+      "page_no": 2,
+      "type": "content",
+      "priority": "P1",
+      "time_seconds": 50,
+      "title": "单层磁体的长程磁序缺直接证据",
+      "bullets": [
+        "块体 CrI3 铁磁转变约 61 K",
+        "二维极限下磁序是否稳定的问题未闭合",
+        "缺层分辨的自旋波谱实验证据"
+      ],
+      "evidence": [
+        {"locator": "paper.txt 引言与问题", "quote": "块体 CrI3 的铁磁转变温度约 61 K，但单层极限下的磁序与自旋波谱缺乏直接的实验证据。", "strength": "direct"}
+      ],
+      "notes": "过渡：块体我们知道有磁序，但二维极限下有没有，一直没有直接看自旋波的实验。",
+      "qa": [{"q": "为什么只看自旋波？", "a": "自旋波谱直接反映交换耦合与各向异性，比静态磁化更严格。", "topic": "method", "evidence": {"quote": "观测到光学支自旋波的色散关系，交换刚度 J = 2.1 ± 0.2 meV", "locator": "paper.txt 摘要"}, "page_ref": 2}]
+    },
+    {
+      "page_no": 3,
+      "type": "content",
+      "priority": "P1",
+      "time_seconds": 55,
+      "title": "用自旋极化 STM 在 4.2 K 测自旋波色散",
+      "bullets": [
+        "自旋极化扫描隧道显微镜",
+        "石墨烯/CrI3/金属堆叠 + 局域磁场激发",
+        "测得随波矢变化的色散关系"
+      ],
+      "evidence": [
+        {"locator": "paper.txt 方法", "quote": "通过在石墨烯/CrI3/金属堆叠上施加局域磁场，激发并探测自旋波，得到随波矢变化的色散关系。", "strength": "direct"}
+      ],
+      "notes": "讲清方法关键：用局域磁场激发，STM 探测，得到色散而不是单点。",
+      "qa": [{"q": "温度为什么是 4.2 K？", "a": "低温压低热涨落，才能分辨自旋波能隙。", "topic": "control", "evidence": {"quote": "我们使用自旋极化扫描隧道显微镜在 4.2 K 下测量单层 CrI3 的自旋波", "locator": "paper.txt 方法"}, "page_ref": 3}]
+    },
+    {
+      "page_no": 4,
+      "type": "picture",
+      "priority": "P0",
+      "time_seconds": 60,
+      "title": "光学支自旋波给出 J = 2.1 ± 0.2 meV",
+      "bullets": [
+        "光学支 Γ 点能隙 4.0 ± 0.3 meV",
+        "交换刚度 J = 2.1 ± 0.2 meV"
+      ],
+      "figures": [
+        {"path": "", "caption": "自旋波色散关系（示意）", "status": "missing", "locator": "paper.txt 结果（示例未附真实图）"}
+      ],
+      "evidence": [
+        {"locator": "paper.txt 结果", "quote": "光学支在 Γ 点的能隙为 4.0 ± 0.3 meV，与 Ising 各向异性能 K = 1.6 ± 0.2 meV 一致。", "strength": "direct"}
+      ],
+      "notes": "指图：横轴波矢，纵轴能量，两条支。光学支能隙 4.0 meV，对应各向异性 1.6 meV，拟合交换刚度 2.1 meV。",
+      "qa": [{"q": "误差怎么来的？", "a": "拟合色散关系时从多个波矢点的统计误差传播得到。", "topic": "data", "evidence": {"quote": "光学支在 Γ 点的能隙为 4.0 ± 0.3 meV，与 Ising 各向异性能 K = 1.6 ± 0.2 meV 一致", "locator": "paper.txt 结果"}, "page_ref": 4}]
+    },
+    {
+      "page_no": 5,
+      "type": "closing",
+      "priority": "P1",
+      "time_seconds": 55,
+      "title": "二维极限下长程磁序有直接证据，但仍有边界",
+      "bullets": [
+        "光学支自旋波证实二维长程磁序",
+        "局限：仅 4.2 K 单温度、未测角度依赖、边界效应未排除"
+      ],
+      "evidence": [
+        {"locator": "paper.txt 局限", "quote": "当前测量限于 4.2 K 单一温度；未测量磁场角度依赖；样品尺寸约 1 μm，边界效应未完全排除。", "strength": "direct"}
+      ],
+      "notes": "收尾：结论是二维长程磁序成立，下一步要补温度依赖和角度依赖。",
+      "qa": [{"q": "下一步做什么？", "a": "测不同温度与磁场角度，排除边界效应。", "topic": "limitation", "evidence": {"quote": "当前测量限于 4.2 K 单一温度；未测量磁场角度依赖", "locator": "paper.txt 局限"}, "page_ref": 5}]
+    }
+  ],
+  "cut_log": [
+    {"content": "块体 CrI3 更完整的背景介绍", "reason": "5 页预算下背景只保留到听懂问题的最低量", "where": "仅留在材料引言"}
+  ]
+}
