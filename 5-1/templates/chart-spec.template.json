@@ -1,0 +1,17 @@
+{
+  "_comment": "Data chart spec. Numbers are read from the table cells by the pipeline (never transcribed by hand); every point keeps a row locator.",
+  "title": "One sentence that states the chart's finding",
+  "figure_label": "Data",
+  "chart": {
+    "kind": "bar",
+    "title": "Cell viability after 48 h (% of untreated)",
+    "unit": "%",
+    "y_axis": {"label": "Cell viability", "unit": "%", "baseline": 0},
+    "data": {"file": "table.csv", "x": "Treatment", "y": "Viability_pct",
+             "series": "Group", "error": "SD"}
+  },
+  "annotations": [
+    {"kind": "condition", "panel": "results", "text": "n = 3, mean; HEK293T cells",
+     "q": "We treated HEK293T cells with ..."}
+  ]
+}

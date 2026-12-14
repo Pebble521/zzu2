@@ -1,0 +1,83 @@
+{
+  "_comment": "Minimal graphical-abstract spec. Every field is optional except that you need either panels, chart or edits. Delete the keys you do not use; the pipeline records every gap it fills.",
+  "title": "One sentence that states the finding, not the topic",
+  "figure_label": "Graphical Abstract",
+  "panels": [
+    {
+      "id": "question",
+      "title": "Research Question",
+      "points": [
+        {"text": "Short restatement of the question (may be trimmed for width)",
+         "q": "verbatim sentence from the material that supports this point"}
+      ]
+    },
+    {
+      "id": "method",
+      "title": "Method",
+      "points": [
+        {"text": "Sample -> treatment -> measurement -> analysis, one line each",
+         "q": "verbatim method sentence"}
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Core Results",
+      "points": [
+        {"text": "The core finding, with its number", "q": "verbatim results sentence"}
+      ],
+      "caption_only": [
+        {"text": "p-values, n per group, catalogue numbers, software versions",
+         "q": "verbatim sentence"}
+      ]
+    },
+    {
+      "id": "conclusion",
+      "title": "Conclusion",
+      "points": [
+        {"text": "What the evidence establishes", "q": "verbatim conclusion sentence"}
+      ]
+    }
+  ],
+  "entities": [
+    "Wnt3a|ligand",
+    "Frizzled|receptor",
+    "beta-catenin|effector"
+  ],
+  "relations": [
+    {"from": "Wnt3a", "to": "Frizzled", "type": "binds",
+     "q": "Wnt3a binds Frizzled receptors"},
+    {"from": "Frizzled", "to": "beta-catenin", "type": "inhibits",
+     "q": "Ligand binding inhibits the destruction complex, stabilising beta-catenin"}
+  ],
+  "data": [
+    {
+      "channel": "bar",
+      "panel": "results",
+      "title": "Readout (% of control)",
+      "unit": "%",
+      "baseline": 0,
+      "rows": [
+        ["0 h", 3.3, "3.3%", "from 3.3% at 0 h"],
+        ["24 h", 104.6, "104.6%", "104.6% at 24 h"]
+      ]
+    }
+  ],
+  "annotations": [
+    {"kind": "condition", "panel": "results", "text": "n = 3, mean; HEK293T cells",
+     "q": "We treated HEK293T cells with Wnt3a (100 ng/mL)"}
+  ],
+  "chart": {
+    "_comment": "Use instead of data[] when the numbers live in a table; values are read from the cells.",
+    "kind": "bar",
+    "title": "Cell viability after 48 h (% of untreated)",
+    "unit": "%",
+    "y_axis": {"label": "Cell viability", "unit": "%", "baseline": 0},
+    "data": {"file": "table.csv", "x": "Treatment", "y": "Viability_pct",
+             "series": "Group", "error": "SD"}
+  },
+  "edits": [
+    {"_comment": "Only for source-preserving edits of an SVG this skill produced.",
+     "op": "relabel_node", "id": "node-Wnt3a", "label": "Wnt3a (ligand)",
+     "reason": "state the role in the label"}
+  ]
+}

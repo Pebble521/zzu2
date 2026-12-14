@@ -1,0 +1,6 @@
+{
+  "case_id": "example-data-chart",
+  "title": "Compound X reduces cell viability dose-dependently (example case)",
+  "materials": ["data.csv"],
+  "output_contract": ["editable_source", "exported_artifacts", "figure_data"]
+}

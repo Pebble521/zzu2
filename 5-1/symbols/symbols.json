@@ -1,0 +1,206 @@
+{
+  "version": "3.0.0",
+  "name": "graphical-abstract symbol grammar",
+  "relation_types": {
+    "activates": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "activates"
+    },
+    "inhibits": {
+      "line": "solid",
+      "end": "bar",
+      "directional": true,
+      "legend": "inhibits"
+    },
+    "binds": {
+      "line": "solid",
+      "end": "none",
+      "directional": false,
+      "legend": "binds (no direction)"
+    },
+    "modifies": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "modifies"
+    },
+    "transports": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "transports"
+    },
+    "indirect": {
+      "line": "dashed",
+      "end": "arrow",
+      "directional": true,
+      "legend": "indirect / inferred"
+    },
+    "precedes": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "precedes (order)"
+    },
+    "split": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "splits / divides"
+    },
+    "merge": {
+      "line": "solid",
+      "end": "arrow",
+      "directional": true,
+      "legend": "merges / combines"
+    },
+    "recycle": {
+      "line": "dashed",
+      "end": "arrow",
+      "directional": true,
+      "legend": "feedback / recycle"
+    },
+    "contains": {
+      "line": "solid",
+      "end": "none",
+      "directional": false,
+      "legend": "contains"
+    },
+    "parallels": {
+      "line": "dashed",
+      "end": "none",
+      "directional": false,
+      "legend": "parallel"
+    }
+  },
+  "directions": [
+    "A_to_B",
+    "B_to_A",
+    "bidirectional",
+    "unknown"
+  ],
+  "data_channels": {
+    "color": {
+      "primitive": "swatch",
+      "scale": false
+    },
+    "bar_height": {
+      "primitive": "bar",
+      "scale": true
+    },
+    "length": {
+      "primitive": "bar",
+      "scale": true
+    },
+    "area": {
+      "primitive": "circle",
+      "scale": true
+    },
+    "size": {
+      "primitive": "circle",
+      "scale": true
+    }
+  },
+  "panel_types": [
+    "question",
+    "method",
+    "results",
+    "conclusion",
+    "mechanism"
+  ],
+  "reading_order": [
+    "question",
+    "method",
+    "results",
+    "conclusion"
+  ],
+  "palette": [
+    "#dbeafe",
+    "#dcfce7",
+    "#fef9c3",
+    "#fee2e2",
+    "#f3e8ff",
+    "#cffafe",
+    "#ffe4e6",
+    "#e2e8f0",
+    "#fef3c7",
+    "#e0f2fe"
+  ],
+  "ink": "#1f2937",
+  "panel_fill": "#f8fafc",
+  "panel_stroke": "#94a3b8",
+  "canvas_bg": "#ffffff",
+  "fonts": {
+    "family": "Helvetica, Arial, sans-serif",
+    "note": "generic stack only — no font file can go missing at render time",
+    "sizes": {
+      "title": 16,
+      "panel_title": 15,
+      "node": 13,
+      "type": 10,
+      "keypoint": 13,
+      "legend": 11,
+      "min_drawn": 10
+    }
+  },
+  "export": {
+    "png_dpi": 300,
+    "pdf": "vector, fonts embedded by the rendering backend",
+    "backends": [
+      "cairosvg",
+      "pymupdf",
+      "pillow",
+      "stdlib_pdf+pdftoppm"
+    ]
+  },
+  "type_palette": {
+    "ligand": "#dbeafe",
+    "agonist": "#dbeafe",
+    "drug": "#dbeafe",
+    "receptor": "#ccfbf1",
+    "co-receptor": "#ccfbf1",
+    "channel": "#ccfbf1",
+    "complex": "#e5e7eb",
+    "assemblies": "#e5e7eb",
+    "effector": "#ffedd5",
+    "enzyme": "#ede9fe",
+    "kinase": "#ede9fe",
+    "transcription factor": "#fef9c3",
+    "tf": "#fef9c3",
+    "target": "#dcfce7",
+    "cell": "#dcfce7",
+    "tissue": "#dcfce7",
+    "organ": "#dcfce7",
+    "inhibitor": "#fee2e2",
+    "blocker": "#fee2e2",
+    "sample": "#e0f2fe",
+    "material": "#e0f2fe"
+  },
+  "type_palette_note": "node fill is chosen by the role word in entity.type so the same role always gets the same colour across figures; unknown roles fall back to the neutral palette",
+  "entity_shapes": {
+    "ligand": "rounded", "agonist": "rounded", "drug": "rounded",
+    "receptor": "rect", "co-receptor": "rect", "channel": "rect",
+    "complex": "rect", "assemblies": "rect",
+    "effector": "ellipse", "enzyme": "hexagon", "kinase": "hexagon",
+    "transcription factor": "parallelogram", "tf": "parallelogram",
+    "target": "ellipse", "cell": "ellipse", "tissue": "ellipse", "organ": "ellipse",
+    "inhibitor": "diamond", "blocker": "diamond",
+    "sample": "rect", "material": "rect",
+    "_default": "rect"
+  },
+  "entity_shape_legend": {
+    "rounded": "ligand / drug / agonist",
+    "rect": "receptor / channel / complex / sample",
+    "ellipse": "effector / cell / target",
+    "hexagon": "enzyme / kinase",
+    "parallelogram": "transcription factor",
+    "diamond": "inhibitor / blocker"
+  },
+  "inferred_style": {
+    "stroke": "#9ca3af",
+    "dash": "4 4",
+    "legend": "inferred (weak evidence, to confirm)"
+  }
+}

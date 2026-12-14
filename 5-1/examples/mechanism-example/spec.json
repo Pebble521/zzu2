@@ -1,0 +1,86 @@
+{
+  "title": "Paneth-cell Wnt3a sustains Lgr5+ intestinal stem cells",
+  "figure_label": "Graphical Abstract",
+  "panels": [
+    {
+      "id": "question",
+      "title": "Research Question",
+      "points": [
+        {"text": "How does Wnt signalling keep the intestinal stem-cell pool size constant?",
+         "q": "yet how Wnt signalling keeps the stem-cell pool size constant remains unclear"}
+      ]
+    },
+    {
+      "id": "method",
+      "title": "Method",
+      "points": [
+        {"text": "Wnt3a from Paneth cells acts on Lgr5+ stem cells in the crypt base",
+         "q": "We asked whether Wnt3a secreted by Paneth cells is the rate-limiting input that maintains Lgr5+ stem cells in the crypt base"},
+        {"text": "PORCN inhibitor Wnt-C59 blocks Wnt secretion; stem cells counted over 7 days",
+         "q": "Blocking Wnt secretion with the PORCN inhibitor Wnt-C59 reduced the number of Lgr5+ cells"}
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Core Results",
+      "points": [
+        {"text": "Wnt-C59 depleted Lgr5+ cells from 100.0% to 11.8% within 7 days",
+         "q": "reduced the number of Lgr5+ cells from 100.0% at 0 days to 42.5% at 3 days and 11.8% at 7 days relative to vehicle control"},
+        {"text": "beta-catenin protein rose 4.1-fold in Wnt3a-treated organoids",
+         "q": "beta-catenin protein levels increased 4.1 fold in Wnt3a-treated organoids compared with vehicle"}
+      ],
+      "caption_only": [
+        {"text": "exact p-values, organoid line numbers and antibody catalogue numbers",
+         "q": "relative to vehicle control"}
+      ]
+    },
+    {
+      "id": "conclusion",
+      "title": "Conclusion",
+      "points": [
+        {"text": "Paneth-cell Wnt3a is required to sustain Lgr5+ stem cells",
+         "q": "these results demonstrate that Paneth-cell-derived Wnt3a is required to sustain Lgr5+ stem cells"}
+      ]
+    }
+  ],
+  "entities": [
+    "Wnt3a|ligand",
+    "Frizzled|receptor",
+    "LRP5/6|co-receptor",
+    "beta-catenin destruction complex|complex",
+    "beta-catenin|effector",
+    "TCF/LEF|transcription factor",
+    "Lgr5+ stem cell|target cell"
+  ],
+  "relations": [
+    {"from": "Wnt3a", "to": "Frizzled", "type": "binds",
+     "q": "Wnt3a binds Frizzled receptors and LRP5/6 co-receptors on the surface of Lgr5+ stem cells"},
+    {"from": "Wnt3a", "to": "LRP5/6", "type": "binds",
+     "q": "Wnt3a binds Frizzled receptors and LRP5/6 co-receptors on the surface of Lgr5+ stem cells"},
+    {"from": "Frizzled", "to": "beta-catenin destruction complex", "type": "inhibits",
+     "q": "Ligand binding inhibits the beta-catenin destruction complex"},
+    {"from": "beta-catenin destruction complex", "to": "beta-catenin", "type": "inhibits",
+     "q": "Inhibition of the destruction complex stabilises beta-catenin"},
+    {"from": "beta-catenin", "to": "TCF/LEF", "type": "activates",
+     "q": "In the nucleus, beta-catenin activates TCF/LEF transcription factors"},
+    {"from": "TCF/LEF", "to": "Lgr5+ stem cell", "type": "activates",
+     "q": "beta-catenin activates TCF/LEF transcription factors and drives the stem-cell programme"}
+  ],
+  "data": [
+    {
+      "channel": "bar",
+      "title": "Lgr5+ cells after PORCN inhibition (% of vehicle)",
+      "unit": "%",
+      "panel": "results",
+      "rows": [
+        ["0 days", 100.0, "100.0%", "from 100.0% at 0 days"],
+        ["3 days", 42.5, "42.5%", "42.5% at 3 days"],
+        ["7 days", 11.8, "11.8%", "11.8% at 7 days"]
+      ]
+    }
+  ],
+  "annotations": [
+    {"kind": "condition", "panel": "results", "text": "Lgr5+ cells relative to vehicle control",
+     "q": "relative to vehicle control"}
+  ]
+}

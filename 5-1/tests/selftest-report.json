@@ -1,0 +1,96 @@
+{
+  "skill": "graphical-abstract",
+  "version": "3.0.3",
+  "python": "3.13.13",
+  "when": "2026-12-14T10:13:18",
+  "pass": 17,
+  "fail": 0,
+  "checks": [
+    {
+      "check": "mechanism: status complete",
+      "status": "pass",
+      "detail": "status=complete verify=39p/0f"
+    },
+    {
+      "check": "mechanism: four Q/M/R/C panels",
+      "status": "pass",
+      "detail": "['question', 'method', 'results', 'conclusion']"
+    },
+    {
+      "check": "mechanism: entities/relations drawn",
+      "status": "pass",
+      "detail": "7 entities, 5 relations"
+    },
+    {
+      "check": "mechanism: prevention bar + arrowheads present",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "mechanism: png + pdf exported",
+      "status": "pass",
+      "detail": "0.55s"
+    },
+    {
+      "check": "mechanism: every element carries a locator",
+      "status": "pass",
+      "detail": "16/16 resolved"
+    },
+    {
+      "check": "mechanism: contract fields mirrored",
+      "status": "pass",
+      "detail": "editable_source=ok, exported_artifacts=ok, source_map=ok, verification_report=ok"
+    },
+    {
+      "check": "no-spec: still produces a figure",
+      "status": "pass",
+      "detail": "status=complete, 4 panels, 5 entities"
+    },
+    {
+      "check": "no-spec: honesty recorded",
+      "status": "pass",
+      "detail": "1 uncertainty note(s)"
+    },
+    {
+      "check": "no-spec: extracted keypoints keep quotes",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "chart: status complete",
+      "status": "pass",
+      "detail": "complete"
+    },
+    {
+      "check": "chart: source values appear verbatim on the figure",
+      "status": "pass",
+      "detail": "12.6 drawn, 58.2 not in this fixture"
+    },
+    {
+      "check": "chart: error bars drawn",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "chart: every point keeps a row locator",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "edit: applied without touching other elements",
+      "status": "pass",
+      "detail": "2 op(s), 116 preserved"
+    },
+    {
+      "check": "edit: edited svg delivered",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "determinism: same input -> byte-identical SVG",
+      "status": "pass",
+      "detail": "6a9b42700f60 vs 6a9b42700f60"
+    }
+  ],
+  "note": "synthetic fixtures only; no official case result is claimed here"
+}

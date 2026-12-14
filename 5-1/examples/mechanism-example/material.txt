@@ -1,0 +1,13 @@
+Wnt/beta-catenin signalling controls intestinal stem-cell homeostasis
+(preprint manuscript, source for figure03)
+
+Abstract
+The intestinal epithelium is renewed every five days, yet how Wnt signalling keeps the stem-cell pool size constant remains unclear. We asked whether Wnt3a secreted by Paneth cells is the rate-limiting input that maintains Lgr5+ stem cells in the crypt base.
+
+Results
+Wnt3a binds Frizzled receptors and LRP5/6 co-receptors on the surface of Lgr5+ stem cells. Ligand binding inhibits the beta-catenin destruction complex, which contains APC, Axin and GSK3beta. Inhibition of the destruction complex stabilises beta-catenin, allowing beta-catenin to accumulate and translocate to the nucleus. In the nucleus, beta-catenin activates TCF/LEF transcription factors and drives the stem-cell programme. Blocking Wnt secretion with the PORCN inhibitor Wnt-C59 reduced the number of Lgr5+ cells from 100.0% at 0 days to 42.5% at 3 days and 11.8% at 7 days relative to vehicle control. beta-catenin protein levels increased 4.1 fold in Wnt3a-treated organoids compared with vehicle.
+
+Figure 3. Wnt3a-Frizzled signalling maintains Lgr5+ intestinal stem cells. Wnt3a secreted by Paneth cells binds Frizzled and LRP5/6 on Lgr5+ cells (1), inhibits the APC/Axin/GSK3beta destruction complex (2), stabilises beta-catenin (3), and activates TCF/LEF-driven transcription (4). Scale bar 50 um.
+
+Conclusion
+Taken together, these results demonstrate that Paneth-cell-derived Wnt3a is required to sustain Lgr5+ stem cells, and that PORCN inhibition collapses the stem-cell pool within one week.

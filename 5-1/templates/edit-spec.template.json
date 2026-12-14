@@ -1,0 +1,12 @@
+{
+  "_comment": "Source-preserving edit spec. Only for editing an SVG this skill produced (or matching visible text in an external SVG). Structural changes are refused on purpose: change panels/entities/relations and re-render instead.",
+  "title": "Edits to the figure",
+  "edits": [
+    {"op": "relabel_node", "id": "node-Wnt3a", "label": "Wnt3a (ligand)",
+     "reason": "state the role in the label"},
+    {"op": "change_edge_type", "id": "edge-Frizzled_inhibits_complex", "type": "inhibits",
+     "reason": "keep inhibition semantics"},
+    {"op": "relabel_node", "match": "PD-L1", "label": "PD-L1 (CD274)",
+     "reason": "use the printed gene name"}
+  ]
+}

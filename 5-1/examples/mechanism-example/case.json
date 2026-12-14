@@ -1,0 +1,11 @@
+{
+  "case_id": "example-mechanism",
+  "title": "Wnt3a maintains Lgr5+ intestinal stem cells (example case)",
+  "materials": ["material.txt"],
+  "output_contract": {
+    "editable_source": "layered SVG master plus the model that generated it",
+    "exported_artifacts": "300 dpi PNG and vector PDF",
+    "source_map": "per-element quote + locator",
+    "verification_report": "pass/fail per check"
+  }
+}

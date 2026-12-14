@@ -1,0 +1,37 @@
+{
+  "_comment": "Mechanism / pathway / flowchart spec. Values are read from the source table by the pipeline; every point keeps a row locator.",
+  "title": "One sentence that states the pathway outcome",
+  "figure_label": "Mechanism",
+  "stages": [
+    {"label": "Initiation", "entities": ["Wnt3a", "Frizzled"]},
+    {"label": "Signalling", "entities": ["Dishevelled", "beta-catenin"]},
+    {"label": "Response", "entities": ["TCF/LEF", "target genes"]}
+  ],
+  "entities": [
+    "Wnt3a|ligand",
+    "Frizzled|receptor",
+    "Dishevelled|effector",
+    "beta-catenin|transcription factor",
+    "TCF/LEF|transcription factor",
+    "target genes|target"
+  ],
+  "relations": [
+    {"from": "Wnt3a", "to": "Frizzled", "type": "binds", "q": "Wnt3a binds Frizzled"},
+    {"from": "Frizzled", "to": "Dishevelled", "type": "activates", "q": "recruits Dishevelled"},
+    {"from": "Dishevelled", "to": "beta-catenin", "type": "activates", "inferred": true,
+     "basis": "pathway figures imply Dishevelled stabilises beta-catenin"},
+    {"from": "beta-catenin", "to": "TCF/LEF", "type": "binds", "q": "beta-catenin binds TCF/LEF"},
+    {"from": "TCF/LEF", "to": "target genes", "type": "activates", "q": "induces target gene transcription"}
+  ],
+  "panels": [
+    {"id": "question", "title": "Research Question",
+     "points": [{"text": "How is the signal transmitted?", "q": "remains unclear how ..."}]},
+    {"id": "method", "title": "Method",
+     "points": [{"text": "sample -> treatment -> measurement -> analysis", "q": "verbatim method"}]},
+    {"id": "results", "title": "Core Results",
+     "points": [{"text": "the finding with its number", "q": "verbatim result"}],
+     "caption_only": [{"text": "p-values, n, catalogue numbers", "q": "verbatim"}]},
+    {"id": "conclusion", "title": "Conclusion",
+     "points": [{"text": "what the evidence establishes", "q": "verbatim conclusion"}]}
+  ]
+}
