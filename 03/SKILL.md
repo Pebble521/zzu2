@@ -78,17 +78,39 @@ result.json → check_result**。看打印的 `summary`：
 `bidirectional`/`unknown`；`evidence.quote` **必填**（缺 = 拒画）。促进=`activates`、
 抑制=`inhibits`、结合=`binds`、磷酸化=`modifies`(label `P`)、泛素化=`modifies`(label
 `Ub`)、募集=`recruits`、转运/易位=`transports`、时序=`precedes`。方向未明 = `unknown`
-（虚线 + `?`），**绝不靠合理性猜**。
+（虚线 + `?`），**绝不靠合理性猜**。`direction` 省略时按语句方向 `from → to` 处理
+（`direction_defaulted` 记入 warns，不阻断渲染）；只有非法值才拒画。缺字段不等于可选：
+不写 `direction` 不会让布局塌成一列，而 `unknown` 仍如实降级为虚线。
 
 **区室与拓扑**：有区室写 `compartments`（`extracellular`/`plasma_membrane`/
 `cytoplasm`/`nucleus`…）；跨膜受体 `compartment:"plasma_membrane"`（画在膜线上，绝不
 画进胞质/胞外）；转录因子与基因在核；转运箭头自然跨区室；反馈环用指回上游的关系表达
 （`cycle_in_rank_graph` 如实带出，不静默）。
 
+未写 `compartments` 时不退化为一行平铺：按实体 `type` 自动推断
+`extracellular → plasma_membrane → cytoplasm → nucleus` 四带（只保留实际用到的带），
+并在 `warnings` 里记 `compartments_auto:*`。类型名做归一化后再匹配
+（`co-receptor` = `co_receptor` = `Co Receptor`），因此跨膜受体与转录因子不会落错层。
+纯流程/技术路线图（无任何生物类型）只推断出单一 `cytoplasm` 时，不绘制区室标签。
+
 **数据编码**：颜色/大小/线宽编码数据时，写 `size_encoding`、`entity.size_value`、
 `entity.color`、`relation.stroke_width` 与 `legend_extra`（每条说明编码含义）。数值
 只来自源表/源文；图例、图面、源数据三者必须一致（`verify_svg` 的
 `data_encoding_consistency` 硬校验）。
+
+## 布局不变量（脚本保证，不是自律）
+
+图面结构由渲染器保证，不依赖你手工调坐标；`verify_svg` 会逐条回读核对：
+
+1. **标题不被压**：标题/图号高度在布图前先占位，区室带从标题下方开始。
+2. **节点不出带**：每个实体落在自己区室的带内（`compartment_membership` 断言），
+   带高按该带最高堆叠自适应，多节点不会溢出到相邻区室。
+3. **反馈边必须可见**：目标 rank 在上游的回边（`t_rank < r_rank`）不走直连——直连会被
+   中间节点遮住、看图等于没有反馈环；改为在**源节点所在带的内部**预留轨道，从节点下方
+   绕行，横跨后向上箭头指回上游。轨道高度按条数递增，最多三条平行。
+4. **图例自洽**：图例含 `node type` 一行（色块 ↔ 类别），与图面同一取色函数；类别配色由
+   `symbols.json:type_colors` 固定，不同类别不撞色，同一类别跨案例同色。
+5. **区室标签右对齐**：标签贴带右上角，永不压在节点下。
 
 ## 红线（脚本强制，非自律）
 
@@ -128,7 +150,8 @@ python /skills/weekly-skill/scripts/self_test.py --out /app/work/self_test_repor
 ```
 
 跑 5 个内置示例完整链路（生物拓扑 + 区室 + 反馈环 + 数据编码 + 图表单格编辑），
-fail=0 才算过。它既是回归基线，也是增益可验证性与题集的机器可读证据。
+fail=0 才算过。当前版本实测 **5/5 PASS（pass 项 39/71/46/50/27，fail 0）**，命令与报告字段
+可直接复跑核对。它既是回归基线，也是增益可验证性与题集的机器可读证据。
 
 ## 适用边界与示例
 
@@ -140,4 +163,5 @@ fail=0 才算过。它既是回归基线，也是增益可验证性与题集的�
 最小调用示例（均标注为示例，非正式案例结果）：`examples/wnt-canonical/`（区室+反馈环）、
 `examples/rtk-mapk/`（受体跨膜通路）、`examples/data-encoding/`（节点大小=表达量、颜色=
 上/下调、线宽=强度）、`examples/source-value-chart/`（数据图表）、
-`examples/technical-route/`（阶段组 + precedes）。
+`examples/technical-route/`（阶段组 + precedes）、`examples/layout-comparison/`（同一模型
+改前/改后对照，说明区室、回边轨道与图例的差异）。

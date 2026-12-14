@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="972" viewBox="0 0 900 972" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="mk-arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="mk-bar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8.5,0 L8.5,10" stroke="#1f2937" stroke-width="2.6"/></marker>
+<marker id="mk-dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><circle cx="5" cy="5" r="3" fill="#1f2937"/></marker>
+</defs>
+<rect class="canvas-bg" x="0" y="0" width="900" height="972" fill="#ffffff"/>
+<text class="figure-label" x="60" y="75" font-size="15" font-weight="bold" fill="#1f2937">Example</text>
+<text class="figure-title" x="60" y="94" font-size="15" font-weight="bold" fill="#1f2937">Wnt/β-catenin canonical pathway (illustrative example)</text>
+<g class="layer" id="layer-compartments">
+<g class="compartment" id="compartment-extracellular" data-compartment-id="extracellular" data-y-top="112.0" data-y-bottom="209.0" data-membrane="false">
+<rect x="0" y="112.0" width="900" height="97.0" fill="#eef4ff" stroke="none"/>
+<text class="compartment-label" x="890" y="126.0" text-anchor="end" font-size="11" fill="#374151" font-weight="bold">Extracellular space</text>
+</g>
+<g class="compartment" id="compartment-plasma_membrane" data-compartment-id="plasma_membrane" data-y-top="225.0" data-y-bottom="369.0" data-membrane="true">
+<line x1="0" y1="294.0" x2="900" y2="294.0" stroke="#1f2937" stroke-width="2" opacity="0.55"/>
+<line x1="0" y1="300.0" x2="900" y2="300.0" stroke="#1f2937" stroke-width="2" opacity="0.55"/>
+<text class="compartment-label" x="890" y="239.0" text-anchor="end" font-size="11" fill="#374151" font-weight="bold">Plasma membrane</text>
+</g>
+<g class="compartment" id="compartment-cytoplasm" data-compartment-id="cytoplasm" data-y-top="385.0" data-y-bottom="743.0" data-membrane="false">
+<text class="compartment-label" x="890" y="399.0" text-anchor="end" font-size="11" fill="#374151" font-weight="bold">Cytoplasm</text>
+</g>
+<g class="compartment" id="compartment-nucleus" data-compartment-id="nucleus" data-y-top="759.0" data-y-bottom="856.0" data-membrane="false">
+<rect x="0" y="759.0" width="900" height="97.0" fill="#fdf6e3" stroke="none"/>
+<text class="compartment-label" x="890" y="773.0" text-anchor="end" font-size="11" fill="#374151" font-weight="bold">Nucleus</text>
+</g>
+</g>
+<g class="layer" id="layer-groups">
+<g class="group" id="group-destruction_complex" data-group-id="destruction_complex" data-label="destruction complex" data-evidence-quote="a destruction complex consisting of adenomatous polyposis coli (APC), glycogen synthase kinase-3beta (GSK-3beta), Axin, and casein kinase 1 (CK1)" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="212.0" y="371.0" width="100.4" height="368.0" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="4 3" rx="8"/>
+<text class="group-label" x="220.0" y="385.0" font-size="11" fill="#1f2937" font-weight="bold">destruction complex</text>
+</g>
+</g>
+<g class="layer" id="layer-edges">
+<g class="edge" id="edge-r1" data-relation-id="r1" data-from="Wnt" data-to="Frizzled" data-type="binds" data-direction="A_to_B" data-stroke-width="2.00" data-axis="137.0,195.2,135.4,233.1" data-evidence-quote="Wnt ligands bind to Frizzled receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 137.0 195.2 Q 177.0 212.5 135.4 233.1" fill="none" stroke="#1f2937" stroke-width="2.00"/>
+<path class="edge-axis" data-role="edge-axis" d="M 137.0 195.2 Q 177.0 212.5 135.4 233.1" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r2" data-relation-id="r2" data-from="Wnt" data-to="LRP56" data-type="binds" data-direction="A_to_B" data-stroke-width="2.00" data-axis="128.7,195.7,126.9,297.8" data-evidence-quote="Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 128.7 195.7 Q 177.0 245.0 126.9 297.8" fill="none" stroke="#1f2937" stroke-width="2.00"/>
+<path class="edge-axis" data-role="edge-axis" d="M 128.7 195.7 Q 177.0 245.0 126.9 297.8" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r3" data-relation-id="r3" data-from="destruction_complex" data-to="bcat" data-type="modifies" data-direction="A_to_B" data-stroke-width="2.00" data-axis="312.4,557.8,374.4,561.3" data-evidence-quote="beta-catenin is phosphorylated by a destruction complex" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 312.4 557.8 L 374.4 561.3" fill="none" stroke="#1f2937" stroke-width="2.00" marker-end="url(#mk-arrow)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 312.4 557.8 L 374.4 561.3" fill="none" stroke="none"/>
+<text class="edge-label" x="342.4" y="551.5" font-size="11" fill="#1f2937" text-anchor="middle">P</text>
+</g>
+<g class="edge" id="edge-r4" data-relation-id="r4" data-from="Wnt" data-to="destruction_complex" data-type="inhibits" data-direction="A_to_B" data-stroke-width="2.00" data-axis="117.2,191.0,212.0,429.1" data-evidence-quote="Wnt binding inhibits the destruction complex" data-evidence-locator="material.txt line 7" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 117.2 191.0 L 212.0 429.1" fill="none" stroke="#1f2937" stroke-width="2.00" marker-end="url(#mk-bar)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 117.2 191.0 L 212.0 429.1" fill="none" stroke="none"/>
+</g>
+<g class="edge" id="edge-r5" data-relation-id="r5" data-from="bcat" data-to="TCFLEF" data-type="activates" data-direction="A_to_B" data-stroke-width="2.00" data-axis="447.2,594.5,594.3,777.0" data-evidence-quote="beta-catenin activates TCF/LEF transcription factors" data-evidence-locator="material.txt line 9" data-evidence-source="illustrative example (not a formal case)">
+<path class="edge-path" d="M 447.2 594.5 L 594.3 777.0" fill="none" stroke="#1f2937" stroke-width="2.00" marker-end="url(#mk-arrow)"/>
+<path class="edge-axis" data-role="edge-axis" d="M 447.2 594.5 L 594.3 777.0" fill="none" stroke="none"/>
+</g>
+</g>
+<g class="layer" id="layer-nodes">
+<g class="node" id="node-Wnt" data-entity-id="Wnt" data-label="Wnt" data-type="ligand" data-compartment="extracellular" data-cx="105.0" data-cy="160.5" data-w="70.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="Wnt ligands bind to Frizzled receptors and LRP5/6 co-receptors at the plasma membrane." data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="70.0" y="130.0" width="70.0" height="61.0" rx="6" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="105.0" y="151.0" font-size="13" fill="#1f2937" text-anchor="middle">Wnt</text>
+<text class="node-type" x="105.0" y="172.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">ligand</text>
+</g>
+<g class="node" id="node-Frizzled" data-entity-id="Frizzled" data-label="Frizzled" data-type="receptor" data-compartment="plasma_membrane" data-cx="105.0" data-cy="264.5" data-w="88.5" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="Frizzled receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="60.8" y="234.0" width="88.5" height="61.0" rx="6" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="105.0" y="255.0" font-size="13" fill="#1f2937" text-anchor="middle">Frizzled</text>
+<text class="node-type" x="105.0" y="276.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">receptor</text>
+</g>
+<g class="node" id="node-LRP56" data-entity-id="LRP56" data-label="LRP5/6" data-type="co-receptor" data-compartment="plasma_membrane" data-cx="105.0" data-cy="329.5" data-w="90.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="LRP5/6 co-receptors" data-evidence-locator="material.txt line 3" data-evidence-source="illustrative example (not a formal case)">
+<rect x="60.0" y="299.0" width="90.0" height="61.0" rx="6" fill="#bbf7d0" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="105.0" y="320.0" font-size="13" fill="#1f2937" text-anchor="middle">LRP5/6</text>
+<text class="node-type" x="105.0" y="341.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">co-receptor</text>
+</g>
+<g class="node" id="node-bcat" data-entity-id="bcat" data-label="β-catenin" data-type="effector" data-compartment="cytoplasm" data-cx="422.6" data-cy="564.0" data-w="96.5" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="beta-catenin is phosphorylated by a destruction complex" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="374.4" y="533.5" width="96.5" height="61.0" rx="6" fill="#fed7aa" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="422.6" y="554.5" font-size="13" fill="#1f2937" text-anchor="middle">β-catenin</text>
+<text class="node-type" x="422.6" y="575.5" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">effector</text>
+</g>
+<g class="node" id="node-TCFLEF" data-entity-id="TCFLEF" data-label="TCF/LEF" data-type="transcription factor" data-compartment="nucleus" data-cx="618.9" data-cy="807.5" data-w="144.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="TCF/LEF transcription factors" data-evidence-locator="material.txt line 9" data-evidence-source="illustrative example (not a formal case)">
+<rect x="546.9" y="777.0" width="144.0" height="61.0" rx="6" fill="#e9d5ff" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="618.9" y="798.0" font-size="13" fill="#1f2937" text-anchor="middle">TCF/LEF</text>
+<text class="node-type" x="618.9" y="819.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">transcription factor</text>
+</g>
+<g class="node" id="node-APC" data-entity-id="APC" data-label="APC" data-type="scaffold" data-compartment="cytoplasm" data-cx="262.2" data-cy="433.5" data-w="72.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="adenomatous polyposis coli (APC)" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="226.2" y="403.0" width="72.0" height="61.0" rx="6" fill="#e2e8f0" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="262.2" y="424.0" font-size="13" fill="#1f2937" text-anchor="middle">APC</text>
+<text class="node-type" x="262.2" y="445.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">scaffold</text>
+</g>
+<g class="node" id="node-GSK3B" data-entity-id="GSK3B" data-label="GSK-3β" data-type="kinase" data-compartment="cytoplasm" data-cx="262.2" data-cy="520.5" data-w="72.4" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="glycogen synthase kinase-3beta (GSK-3beta)" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="226.0" y="490.0" width="72.4" height="61.0" rx="6" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="262.2" y="511.0" font-size="13" fill="#1f2937" text-anchor="middle">GSK-3β</text>
+<text class="node-type" x="262.2" y="532.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">kinase</text>
+</g>
+<g class="node" id="node-Axin" data-entity-id="Axin" data-label="Axin" data-type="scaffold" data-compartment="cytoplasm" data-cx="262.2" data-cy="607.5" data-w="72.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="Axin" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="226.2" y="577.0" width="72.0" height="61.0" rx="6" fill="#e2e8f0" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="262.2" y="598.0" font-size="13" fill="#1f2937" text-anchor="middle">Axin</text>
+<text class="node-type" x="262.2" y="619.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">scaffold</text>
+</g>
+<g class="node" id="node-CK1" data-entity-id="CK1" data-label="CK1" data-type="kinase" data-compartment="cytoplasm" data-cx="262.2" data-cy="694.5" data-w="70.0" data-h="61.0" data-value="" data-size-scale="1.000" data-evidence-quote="casein kinase 1 (CK1)" data-evidence-locator="material.txt line 5" data-evidence-source="illustrative example (not a formal case)">
+<rect x="227.2" y="664.0" width="70.0" height="61.0" rx="6" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text class="node-label" x="262.2" y="685.0" font-size="13" fill="#1f2937" text-anchor="middle">CK1</text>
+<text class="node-type" x="262.2" y="706.0" font-size="10" fill="#4b5563" text-anchor="middle" font-style="italic">kinase</text>
+</g>
+</g>
+<g class="layer" id="layer-legend">
+<text class="legend-node-head" x="60" y="931" font-size="11" fill="#1f2937" font-weight="bold">node type:</text>
+<rect x="132" y="921" width="13" height="12" rx="2" fill="#dbeafe" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="149" y="931" font-size="11" fill="#1f2937">ligand</text>
+<rect x="201.96" y="921" width="13" height="12" rx="2" fill="#dcfce7" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="218.96" y="931" font-size="11" fill="#1f2937">receptor</text>
+<rect x="284.24" y="921" width="13" height="12" rx="2" fill="#bbf7d0" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="301.24" y="931" font-size="11" fill="#1f2937">co-receptor</text>
+<rect x="385.0" y="921" width="13" height="12" rx="2" fill="#fed7aa" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="402.0" y="931" font-size="11" fill="#1f2937">effector</text>
+<rect x="467.28" y="921" width="13" height="12" rx="2" fill="#e9d5ff" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="484.28" y="931" font-size="11" fill="#1f2937">transcription factor</text>
+<rect x="623.48" y="921" width="13" height="12" rx="2" fill="#e2e8f0" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="640.48" y="931" font-size="11" fill="#1f2937">scaffold</text>
+<rect x="705.76" y="921" width="13" height="12" rx="2" fill="#fee2e2" stroke="#1f2937" stroke-width="0.8"/>
+<text class="legend-node-label" x="722.76" y="931" font-size="11" fill="#1f2937">kinase</text>
+<line x1="60" y1="946" x2="88" y2="946" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<text x="92" y="950" font-size="11" fill="#1f2937">activates / promotes</text>
+<line x1="238.0" y1="946" x2="266.0" y2="946" stroke="#1f2937" stroke-width="2"/>
+<text x="270.0" y="950" font-size="11" fill="#1f2937">binds (non-directional)</text>
+<line x1="435.79999999999995" y1="946" x2="463.79999999999995" y2="946" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-bar)"/>
+<text x="467.79999999999995" y="950" font-size="11" fill="#1f2937">inhibits / represses</text>
+<line x1="613.8" y1="946" x2="641.8" y2="946" stroke="#1f2937" stroke-width="2" marker-end="url(#mk-arrow)"/>
+<text x="645.8" y="950" font-size="11" fill="#1f2937">modifies</text>
+</g>
+</svg>

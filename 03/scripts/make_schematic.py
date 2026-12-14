@@ -35,9 +35,19 @@ TYPE_GAP = 15
 VALUE_GAP = 18
 TYPE_ROW_H = TYPE_GAP + TYPE_FONT + 2
 VALUE_ROW_H = VALUE_GAP + VALUE_FONT + 2
-COL_GAP = 120
+COL_GAP = 76
 ROW_GAP = 26
 MARGIN = 60
+DEFAULT_COMP_LABELS = {
+    "extracellular": "Extracellular space",
+    "plasma_membrane": "Plasma membrane",
+    "cytoplasm": "Cytoplasm",
+    "nucleus": "Nucleus",
+    "endosome": "Endosome",
+    "lysosome": "Lysosome",
+    "mitochondria": "Mitochondrion",
+    "er": "Endoplasmic reticulum",
+}
 MAX_LINE_CHARS = 18
 MIN_NODE_W = 70
 MIN_NODE_H = 30
@@ -55,6 +65,13 @@ def load_symbols():
     except Exception as exc:  # noqa: BLE001
         print(f"error: cannot load {SYMBOLS_PATH}: {exc}", file=sys.stderr)
         sys.exit(2)
+
+
+def norm_type(value):
+    """Normalise an entity/compartment type key: lower-case, and collapse
+    hyphens, underscores and spaces to a single underscore, so that
+    "co-receptor", "co_receptor" and "Co Receptor" all hit the same rule."""
+    return re.sub(r"[-_\s]+", "_", str(value or "").strip().lower())
 
 
 def esc(s):
@@ -92,10 +109,18 @@ def wrap_text(text, max_chars):
     return lines or [""]
 
 
-def color_for_type(etype, palette):
+def color_for_type(etype, palette, type_colors=None):
+    """Stable per-class fill. Explicit semantic colours win (so two different
+    classes never share a fill by hash collision); anything unmapped falls back
+    to a deterministic palette slot."""
+    key = norm_type(etype)
+    if type_colors:
+        hit = type_colors.get(key)
+        if hit:
+            return hit
     if not palette:
         return "#e2e8f0"
-    h = hashlib.md5(str(etype).encode("utf-8")).digest()
+    h = hashlib.md5(key.encode("utf-8")).digest()
     idx = h[0] % len(palette)
     return palette[idx]
 
@@ -180,7 +205,10 @@ def compute_ranks(entities, relations, groups):
     for r in relations:
         if r.get("type") not in DIRECTED:
             continue
-        d = r.get("direction")
+        # a missing/null direction means the sentence direction from -> to;
+        # treating it as "skip" silently collapsed every column to rank 0 and
+        # flattened the whole pathway into one vertical stack
+        d = r.get("direction") or "A_to_B"
         if d == "A_to_B":
             s, t = r.get("from"), r.get("to")
         elif d == "B_to_A":
@@ -391,7 +419,8 @@ def _layout_groups(groups, node_boxes, warnings):
     return group_boxes
 
 
-def layout_with_compartments(entities, groups, sizes, rank, compartments, symbols):
+def layout_with_compartments(entities, groups, sizes, rank, compartments, symbols,
+                             top_offset=0, relations=()):
     """Lay out nodes into vertical compartment bands (top→bottom), ordered
     left→right by causal rank inside each band. Membrane compartments draw a
     membrane line; transmembrane entities sit on it. Returns
@@ -402,6 +431,7 @@ def layout_with_compartments(entities, groups, sizes, rank, compartments, symbol
     membrane_ids = set(symbols.get("compartments", {}).get("membrane_compartments", []))
     default_tints = symbols.get("compartments", {}).get("default_tints", {})
     infer = symbols.get("compartment_inference") or {}
+    infer = {norm_type(k): v for k, v in infer.items()}
     for c in comp_list:
         if c.get("membrane") is True:
             membrane_ids.add(c.get("id"))
@@ -411,7 +441,7 @@ def layout_with_compartments(entities, groups, sizes, rank, compartments, symbol
     for e in entities:
         comp = e.get("compartment")
         if not comp:
-            comp = infer.get(e.get("type", ""), "cytoplasm")
+            comp = infer.get(norm_type(e.get("type", "")), "cytoplasm")
         if comp not in comp_order:
             comp = comp_list[0]["id"]
             warnings.append(f"entity_unknown_compartment: {e.get('id')} -> {comp}")
@@ -437,17 +467,32 @@ def layout_with_compartments(entities, groups, sizes, rank, compartments, symbol
     # compute band geometry top→bottom
     comp_bands = []
     band_map = {}
-    y_top = COMP_TOP_MARGIN
+    y_top = top_offset + MARGIN + 8
     for c in comp_list:
         cid = c.get("id")
         label = c.get("label", cid)
         is_membrane = cid in membrane_ids
+        # tallest single (compartment, rank) stack decides the band height, so
+        # nodes can never spill out of their own band
+        stack_heights = []
+        for (comp, _r), ids in stacks.items():
+            if comp != cid:
+                continue
+            gap = MEMBRANE_STACK_GAP if is_membrane else ROW_GAP
+            stack_heights.append(sum(sizes[i][1] for i in ids) + gap * max(0, len(ids) - 1))
+        tallest = max(stack_heights) if stack_heights else 0
+        # a feedback arrow routed inside this band needs a clear lane under the
+        # nodes, otherwise it has to cross into the next anatomical layer
+        has_back = any(
+            rank.get(r.get("from"), 0) > rank.get(r.get("to"), 0)
+            and ent_comp.get(r.get("from")) == cid
+            and r.get("type") in EDGE_TYPES
+            for r in relations)
+        lane_h = 34 if has_back else 0
         if is_membrane:
-            h = MEMBRANE_H
+            h = max(MEMBRANE_H, tallest + 18) + lane_h
         else:
-            max_stack = max((len(ids) for (comp, _r), ids in stacks.items() if comp == cid),
-                            default=1)
-            h = max(COMP_MIN_H, COMP_LABEL_H + max_stack * (ROW_GAP + MIN_NODE_H) + ROW_GAP)
+            h = max(COMP_MIN_H, COMP_LABEL_H + tallest + 14) + lane_h
         band = {"id": cid, "label": label, "membrane": is_membrane,
                 "y_top": y_top, "y_bottom": y_top + h, "y_center": y_top + h / 2,
                 "tint": c.get("tint") or default_tints.get(cid) or "#ffffff"}
@@ -493,6 +538,7 @@ def main(argv=None):
     symbols = load_symbols()
     rel_syms = symbols.get("relation_types", {})
     palette = symbols.get("palette", [])
+    type_colors = symbols.get("type_colors") or {}
 
     try:
         model = json.loads(Path(args.model).read_text(encoding="utf-8"))
@@ -525,55 +571,8 @@ def main(argv=None):
     rank, broken, group_members = compute_ranks(entities, relations, groups)
     warnings.extend(broken)
 
-    compartments = model.get("compartments") or []
-    comp_bands = None
-    ent_comp = {}
-    if compartments:
-        node_boxes, group_boxes, canvas_w, canvas_h, cwarns, comp_bands, ent_comp = \
-            layout_with_compartments(entities, groups, sizes, rank, compartments, symbols)
-        warnings.extend(cwarns)
-    else:
-        # order entities within a rank by their original order, then by label
-        by_rank = {}
-        for i, e in enumerate(entities):
-            by_rank.setdefault(rank.get(e["id"], 0), []).append((i, e["id"]))
-        for r in by_rank:
-            by_rank[r].sort()
-
-        # compute column x positions
-        cols = sorted(by_rank.keys())
-        col_x = {}
-        cursor = MARGIN
-        for r in cols:
-            col_w = max(sizes[i][0] for _, i in by_rank[r]) if by_rank[r] else MIN_NODE_W
-            col_x[r] = cursor + col_w / 2
-            cursor += col_w + COL_GAP
-        content_right = cursor - COL_GAP + MARGIN
-
-        # compute y positions: stack nodes in each rank, center the rank
-        rank_heights = {}
-        for r in cols:
-            ids = [i for _, i in by_rank[r]]
-            total_h = sum(sizes[i][1] for i in ids) + ROW_GAP * max(0, len(ids) - 1)
-            rank_heights[r] = total_h
-        max_rank_h = max(rank_heights.values()) if rank_heights else 100
-        canvas_h = max(600, max_rank_h + 2 * MARGIN)
-
-        node_boxes = {}  # id -> (cx, cy, w, h)
-        for r in cols:
-            ids = [i for _, i in by_rank[r]]
-            total_h = rank_heights[r]
-            y_cursor = (canvas_h - total_h) / 2
-            for i in ids:
-                w, h, _ = sizes[i]
-                cy = y_cursor + h / 2
-                node_boxes[i] = (col_x[r], cy, w, h)
-                y_cursor += h + ROW_GAP
-
-        group_boxes = _layout_groups(groups, node_boxes, warnings)
-        canvas_w = max(900, int(content_right + MARGIN))
-
-    # title area offset (shift everything down by title_h)
+    # reserve title/fig-label height BEFORE layout so compartment bands can
+    # never overlap the heading
     title_h = 0
     title = model.get("title")
     fig_label = model.get("figure_label")
@@ -581,28 +580,53 @@ def main(argv=None):
         title_h += TITLE_FONT + 10
     if fig_label:
         title_h += TITLE_FONT + 4
-    if title_h:
-        for i in node_boxes:
-            node_boxes[i] = (node_boxes[i][0], node_boxes[i][1] + title_h,
-                             node_boxes[i][2], node_boxes[i][3])
-        for gid in group_boxes:
-            group_boxes[gid] = (group_boxes[gid][0], group_boxes[gid][1] + title_h,
-                                group_boxes[gid][2], group_boxes[gid][3])
-        canvas_h += title_h
-        if comp_bands:
-            for b in comp_bands:
-                b["y_top"] += title_h
-                b["y_bottom"] += title_h
-                b["y_center"] += title_h
+
+    comp_cfg = symbols.get("compartments") or {}
+    compartments = model.get("compartments") or []
+    if not compartments:
+        # No explicit compartments: derive the default top→bottom stack from the
+        # entity types, so the drawing still carries the receptor → cytoplasm →
+        # nucleus hierarchy instead of collapsing into one flat row.
+        order = comp_cfg.get("default_order") or \
+            ["extracellular", "plasma_membrane", "cytoplasm", "nucleus"]
+        infer = {norm_type(k): v
+                 for k, v in (symbols.get("compartment_inference") or {}).items()}
+        used = set()
+        for e in entities:
+            used.add(e.get("compartment")
+                     or infer.get(norm_type(e.get("type", "")), "cytoplasm"))
+        picked = [c for c in order if c in used] or list(order)
+        labels = comp_cfg.get("default_labels") or {}
+        compartments = [{"id": c, "label": labels.get(c) or DEFAULT_COMP_LABELS.get(c, c)}
+                        for c in picked]
+        warnings.append("compartments_auto: " + ",".join(picked))
+
+    node_boxes, group_boxes, canvas_w, canvas_h, cwarns, comp_bands, ent_comp = \
+        layout_with_compartments(entities, groups, sizes, rank, compartments, symbols,
+                                 top_offset=title_h, relations=relations)
+    warnings.extend(cwarns)
+
+    # title offset is already baked into the layout (top_offset=title_h);
+    # nothing is shifted a second time here.
 
     if canvas_w > 900 or canvas_h > 600:
         warnings.append(f"canvas_expanded: {canvas_w}x{canvas_h}")
 
-    # reserve vertical space for the legend (relation row + stacked legend_extra)
+    # reserve vertical space for the legend (relation row + node-type row +
+    # stacked legend_extra)
     drawn_types = sorted({r.get("type") for r in relations if r.get("type") in EDGE_TYPES})
+    drawn_ent_types = []          # raw type strings, first-appearance order
+    _seen_types = set()
+    for e in entities:
+        raw = e.get("type") or ""
+        key = norm_type(raw)
+        if key and key not in _seen_types:
+            _seen_types.add(key)
+            drawn_ent_types.append(raw)
     legend_extra_items = [x for x in (model.get("legend_extra") or [])
                           if isinstance(x, dict)]
-    legend_rows = (1 if drawn_types else 0) + len(legend_extra_items)
+    legend_rows = ((1 if drawn_types else 0) + (1 if drawn_ent_types else 0)
+                   + len(legend_extra_items))
     if legend_rows:
         canvas_h += legend_rows * 16 + 8
 
@@ -630,8 +654,11 @@ def main(argv=None):
                      f'{esc(title)}</text>')
 
     # compartment bands layer (biological topology: extracellular / membrane /
-    # cytoplasm / nucleus), drawn behind everything else
-    if comp_bands:
+    # cytoplasm / nucleus), drawn behind everything else. A single implied
+    # "cytoplasm" band carries no anatomical information (e.g. a technical-route
+    # or process figure), so it is laid out but not labelled.
+    flat_single = len(comp_bands) == 1 and comp_bands[0]["id"] == "cytoplasm"
+    if comp_bands and not flat_single:
         parts.append('<g class="layer" id="layer-compartments">')
         for b in comp_bands:
             battrs = (f'data-compartment-id="{esc(b["id"])}" '
@@ -650,7 +677,9 @@ def main(argv=None):
                 parts.append(f'<line x1="0" y1="{yc + 3:.1f}" x2="{canvas_w}" y2="{yc + 3:.1f}" '
                              f'stroke="{INK}" stroke-width="2" opacity="0.55"/>')
             if b["label"]:
-                parts.append(f'<text class="compartment-label" x="8" y="{b["y_top"] + 14:.1f}" '
+                # right-aligned so the band label never sits under a node
+                parts.append(f'<text class="compartment-label" x="{canvas_w - 10}" '
+                             f'y="{b["y_top"] + 14:.1f}" text-anchor="end" '
                              f'font-size="{LEGEND_FONT}" fill="#374151" font-weight="bold">'
                              f'{esc(b["label"])}</text>')
             parts.append('</g>')
@@ -680,12 +709,13 @@ def main(argv=None):
 
     # edges layer
     parts.append('<g class="layer" id="layer-edges">')
+    back_idx = 0
     for r in relations:
         rtype = r.get("type")
         if rtype not in EDGE_TYPES:
             continue
         frm, to = r.get("from"), r.get("to")
-        direction = r.get("direction", "A_to_B")
+        direction = r.get("direction") or "A_to_B"
         if direction == "A_to_B":
             src_id, dst_id = frm, to
         elif direction == "B_to_A":
@@ -750,8 +780,34 @@ def main(argv=None):
                 x2, y2 = tx, ty
             path_d = f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}"
             axis = f"{x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f}"
+        elif t_rank < r_rank:
+            # feedback / back edge (target lies upstream of source): route it in
+            # a dedicated lane BELOW both nodes. A straight bow would run behind
+            # the intervening nodes and read as a missing arrow, which is exactly
+            # the "feedback loop not shown" failure this figure must avoid.
+            lane_y = max(sy + src_box[3] / 2, ty + dst_box[3] / 2) + 30 + 18 * (back_idx % 3)
+            # keep the lane inside the source node's own compartment band, so a
+            # feedback arrow is not drawn across the next anatomical layer
+            src_band_bottom = None
+            src_comp = ent_comp.get(src_id)
+            for _b in comp_bands:
+                if _b["id"] == src_comp:
+                    src_band_bottom = _b["y_bottom"]
+                    break
+            hard_top = (src_band_bottom - 9) if src_band_bottom else \
+                (canvas_h - (legend_rows * 16 + 40))
+            lane_y = min(lane_y, hard_top)
+            lane_y = max(lane_y, max(sy + src_box[3] / 2, ty + dst_box[3] / 2) + 6)
+            x1 = sx
+            y1 = sy + src_box[3] / 2
+            x2 = tx
+            y2 = ty + dst_box[3] / 2
+            path_d = (f"M {x1:.1f} {y1:.1f} L {x1:.1f} {lane_y:.1f} "
+                      f"L {x2:.1f} {lane_y:.1f} L {x2:.1f} {y2 + 1:.1f}")
+            axis = f"{x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f}"
+            back_idx += 1
         else:
-            # same-rank / back edge: gentle curve bowing to the open side
+            # same-rank lateral edge: gentle curve bowing to the open side
             dx, dy = tx - sx, ty - sy
             if abs(dx) < abs(dy):
                 # mostly vertical (stacked in one column): bow right into the
@@ -810,7 +866,7 @@ def main(argv=None):
         cx, cy, w, h = node_boxes[e["id"]]
         _, _, lines = sizes[e["id"]]
         ev = e.get("evidence") or {}
-        fill = e.get("color") or color_for_type(e.get("type", ""), palette)
+        fill = e.get("color") or color_for_type(e.get("type", ""), palette, type_colors)
         bio_types = symbols.get("bio_entity_types", {})
         italic_label = (bio_types.get(e.get("type", ""), {}).get("italic_label", False)
                         or e.get("label_style") == "italic")
@@ -860,10 +916,26 @@ def main(argv=None):
     parts.append('</g>')
 
     # legend layer
-    if drawn_types or legend_extra_items:
+    if drawn_types or legend_extra_items or drawn_ent_types:
         parts.append('<g class="layer" id="layer-legend">')
         lx = MARGIN
         ly = int(canvas_h) - 26 - len(legend_extra_items) * 16
+        # node-type row (colour carries entity class; one swatch per class drawn)
+        if drawn_ent_types:
+            ny = ly - 19
+            nx = lx
+            parts.append(f'<text class="legend-node-head" x="{nx}" y="{ny + 4}" '
+                         f'font-size="{LEGEND_FONT}" fill="{INK}" '
+                         f'font-weight="bold">node type:</text>')
+            nx += 72
+            for raw in drawn_ent_types:
+                fill = color_for_type(raw, palette, type_colors)
+                label = str(raw).replace("_", " ")
+                parts.append(f'<rect x="{nx}" y="{ny - 6}" width="13" height="12" rx="2" '
+                             f'fill="{esc(fill)}" stroke="{INK}" stroke-width="0.8"/>')
+                parts.append(f'<text class="legend-node-label" x="{nx + 17}" y="{ny + 4}" '
+                             f'font-size="{LEGEND_FONT}" fill="{INK}">{esc(label)}</text>')
+                nx += 17 + len(label) * LEGEND_FONT * 0.56 + 16
         names = {
             "activates": "activates / promotes",
             "inhibits": "inhibits / represses",

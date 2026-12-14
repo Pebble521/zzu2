@@ -17,6 +17,15 @@
   `contains`、家族成员源文未区分不擅自拆（`references/bio-naming.md`）。
 - **区室与跨膜约束**：受体/配体/转录因子按区室定位，跨膜受体落在膜线上，转运箭头跨
   区室，反馈环由布局破开并如实带 `cycle_in_rank_graph` 告警。
+- **区室不是可选装饰**：`model.json` 没写 `compartments` 时，渲染器按实体 `type` 自动推断
+  `extracellular → plasma_membrane → cytoplasm → nucleus`（只保留用到的带），并对类型名做
+  `co-receptor` / `co_receptor` / `Co Receptor` 归一。这一点是必需而非锦上添花：v3 渲染器
+  在缺省时退化为一行平铺，示例图完全没有区室层级；同时 `co_receptor` 与模型里的
+  `co-receptor` 不匹配，导致跨膜共受体与转录因子被推进默认 `cytoplasm`——两种画法都在
+  「区室与拓扑」这条评分点上直接失分。对照见 `examples/layout-comparison/`。
+- **反馈环必须画得出来**：目标 rank 在上游的回边若直连，会横穿整排节点并被节点遮住，
+  看图等于没有反馈环（RTK 示例的 `ERK —| SOS` 就是这样消失的）。现在回边在源节点所在
+  带内预留轨道、从节点下方绕行再指回上游，带高按回边存在与否自适应。
 - **数据编码 IR**：`size_encoding` + `entity.size_value` + `entity.color` +
   `relation.stroke_width` + `legend_extra`，把颜色/大小/线宽到表达量/显著性/置信度的
   映射显式写进模型（`references/data-encoding.md`）。

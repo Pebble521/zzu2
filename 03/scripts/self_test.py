@@ -33,7 +33,10 @@ EXAMPLES = [
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    # run children in the system temp dir: step scripts default their --report
+    # to a relative path, which would otherwise litter the Skill root
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=180,
+                       cwd=tempfile.gettempdir())
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 

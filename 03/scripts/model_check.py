@@ -122,9 +122,13 @@ def main(argv):
         rtype = r.get("type")
         if rtype not in allowed_types:
             errors.append(f"unknown_relation_type: {rid} type={rtype!r}")
-        direction = r.get("direction")
+        direction = r.get("direction") or "A_to_B"
         if direction not in allowed_directions:
             errors.append(f"invalid_direction: {rid} direction={direction!r}")
+        elif not r.get("direction"):
+            # from -> to is the sentence direction; defaulting here keeps the
+            # rank graph intact instead of collapsing every entity to one column
+            warns.append(f"direction_defaulted: {rid} (from -> to assumed)")
         ev = r.get("evidence") or {}
         quote = (ev.get("quote") or "").strip()
         locator = (ev.get("locator") or "").strip()
